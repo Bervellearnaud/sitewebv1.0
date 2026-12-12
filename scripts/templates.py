@@ -126,6 +126,16 @@ def services_dropdown(root):
     )
 
 
+def topbar():
+    """Bandeau de contact : adresse e-mail visible et cliquable sur chaque page."""
+    return f"""<div class="topbar">
+  <div class="container topbar__inner">
+    <span class="topbar__place">{icon('pin')} {e(CONFIG['address'])}</span>
+    <a class="topbar__mail" href="mailto:{CONFIG['email']}">{icon('mail')} {e(CONFIG['email'])}</a>
+  </div>
+</div>"""
+
+
 def header(root, active=""):
     links = [
         ("Accueil", f"{root}index.html", "home"),
@@ -152,6 +162,7 @@ def header(root, active=""):
         else:
             items.append(f'<li class="nav__item"><a class="nav__link{css}" href="{href}"{aria}>{label}</a></li>')
     return f"""<a class="skip-link" href="#contenu">Aller au contenu</a>
+{topbar()}
 <header class="site-header" id="site-header">
   <div class="container site-header__inner">
     {brand(root)}
@@ -238,7 +249,7 @@ def cta_band(root, title="Parlons de votre projet", text="Un premier échange gr
     </div>
     <div class="cta-band__actions">
       <a class="btn btn--light" href="{root}contact.html#devis">{e(label)} {icon('arrow')}</a>
-      <a class="btn btn--ghost-light" href="mailto:{CONFIG['email']}">Nous écrire</a>
+      <a class="btn btn--ghost-light" href="mailto:{CONFIG['email']}">{icon('mail')} {e(CONFIG['email'])}</a>
     </div>
   </div>
 </section>"""

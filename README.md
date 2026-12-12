@@ -5,7 +5,7 @@ Site statique de l'agence digitale ivoirienne **TECHZEN** (Abidjan) : HTML, CSS 
 > Objectif de l'agence : *digitaliser toutes les entreprises du pays*.
 > 8 services, 14 pages HTML, dont une page dédiée à chaque prestation pour le référencement local.
 >
-> **v2** : menu déroulant « Services » dans la barre de navigation (8 prestations regroupées par catégorie) et formulaire de devis connecté à `mysupport@techzen.ci` via SMTP.
+> **v2** : menu déroulant « Services » dans la barre de navigation (8 prestations regroupées par catégorie), adresse `mysupport@techzen.ci` affichée en haut de chaque page et formulaire de devis connecté via SMTP.
 
 ---
 
@@ -83,7 +83,7 @@ Le site contient volontairement des **valeurs provisoires**. Toutes sont central
 | Élément | Valeur actuelle | Action |
 | --- | --- | --- |
 | Nom de domaine | `https://www.techzen.ci` (domaine `techzen.ci` confirmé) | Confirmer le choix `www` / sans `www`, puis régénérer (voir ci-dessous) |
-| E-mail | `mysupport@techzen.ci` ✅ | Adresse fournie, déjà propagée sur le site, le JSON-LD et le formulaire ; à confirmer |
+| E-mail | `mysupport@techzen.ci` ✅ | Adresse fournie : visible en haut de chaque page, dans le bandeau d'appel à l'action, le pied de page, la page contact, les mentions légales et le JSON-LD ; destinataire du formulaire |
 | Mot de passe messagerie | **absent, volontairement** | À saisir sur l'hébergement dans `api/config.local.php` ou en variable d'environnement — jamais dans Git ni dans le chat |
 | Téléphone | `+225 XX XX XX XX XX` | Remplacer `CONFIG["phone"]` **et** `phone_href` |
 | Adresse | `Abidjan, Côte d'Ivoire` | Ajouter la rue / commune / boîte postale réelles |

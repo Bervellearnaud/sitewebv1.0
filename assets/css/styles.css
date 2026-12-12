@@ -112,6 +112,22 @@ button { cursor: pointer; }
 .btn--sm { padding: .65rem 1.1rem; font-size: .85rem; }
 .btn--block { width: 100%; }
 
+/* 3b. Bandeau de contact (e-mail visible sur toutes les pages) ------------ */
+.topbar { background: var(--ink); color: #b9c8dd; font-size: .8rem; }
+.topbar__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap; min-height: 34px; padding: .3rem 0;
+}
+.topbar span, .topbar a { display: inline-flex; align-items: center; gap: .45rem; }
+.topbar .icon { width: .95rem; height: .95rem; }
+.topbar__place { color: #9fb0c8; }
+.topbar__mail { color: var(--orange-2); font-weight: 650; }
+.topbar__mail:hover { color: #fff; }
+@media (max-width: 640px) {
+  .topbar__inner { justify-content: center; min-height: 30px; }
+  .topbar__place { display: none; }
+}
+
 /* 4. Header -------------------------------------------------------------- */
 .site-header {
   position: sticky; top: 0; z-index: 50;
