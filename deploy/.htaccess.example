@@ -1,0 +1,51 @@
+# ==============================================================================
+# TECHZEN — exemple de configuration Apache (cPanel, OVH, LWS, mutualise…)
+# A ADAPTER puis a renommer en .htaccess a la racine de l'hebergement.
+# Si votre hebergeur utilise Nginx, transposez ces regles dans sa configuration.
+#
+# Objectifs SEO : une seule URL canonique, HTTPS partout, 404 propre,
+# compression et mise en cache des fichiers statiques.
+# ==============================================================================
+
+# --- 1. HTTPS + choix de l'URL canonique ------------------------------------
+# Le site est genere avec https://www.techzen.ci comme domaine provisoire.
+# Remplacez par VOTRE domaine et gardez exactement le meme choix (www ou non-www)
+# dans scripts/build.py, sitemap.xml, robots.txt et les balises canonical.
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^(.*)$ https://www.techzen.ci/$1 [R=301,L]
+
+# --- 2. Page d'erreur -------------------------------------------------------
+ErrorDocument 404 /404.html
+
+# --- 3. Compression ---------------------------------------------------------
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# --- 4. Cache navigateur ----------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType application/javascript "access plus 1 month"
+  ExpiresByType image/png "access plus 6 months"
+  ExpiresByType image/svg+xml "access plus 6 months"
+</IfModule>
+
+# --- 5. En-tetes de securite ------------------------------------------------
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# --- 6. Ne pas exposer les outils de generation ------------------------------
+# Idealement : ne pas televerser /scripts ni /deploy sur le serveur de production.
+RedirectMatch 404 ^/(scripts|deploy)/.*$
+
+# --- 7. Types MIME ----------------------------------------------------------
+AddType application/manifest+json .webmanifest
+AddType image/svg+xml .svg

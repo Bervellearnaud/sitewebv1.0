@@ -1,0 +1,7 @@
+# TECHZEN — autorise l'exploration de toutes les pages publiques
+User-agent: *
+Allow: /
+Disallow: /scripts/
+Disallow: /deploy/
+
+Sitemap: https://www.techzen.ci/sitemap.xml

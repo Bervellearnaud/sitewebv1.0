@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Controles SEO/qualite rapides sur le site genere.
+
+    python3 scripts/check_site.py
+
+Verifie : liens internes, unicite des titles/descriptions, presence d'un seul H1,
+balises canonical, fichiers references, sitemap et robots.txt.
+"""
+
+import re
+import sys
+import pathlib
+from html.parser import HTMLParser
+from urllib.parse import urlparse
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+DOMAIN = re.search(r"Sitemap: (\S+)", (ROOT / "robots.txt").read_text(encoding="utf-8")).group(1)
+BASE = DOMAIN.rsplit("/sitemap.xml", 1)[0]
+
+
+class PageParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.title = ""
+        self.description = ""
+        self.canonical = ""
+        self.robots = ""
+        self.h1 = 0
+        self.links = []
+        self.assets = []
+        self.in_title = False
+        self.jsonld = 0
+        self.in_ld = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "title":
+            self.in_title = True
+        if tag == "meta":
+            if a.get("name", "").lower() == "description":
+                self.description = a.get("content", "")
+            if a.get("name", "").lower() == "robots":
+                self.robots = a.get("content", "")
+        if tag == "link" and a.get("rel") == "canonical":
+            self.canonical = a.get("href", "")
+        if tag == "h1":
+            self.h1 += 1
+        if tag == "a" and a.get("href"):
+            self.links.append(a["href"])
+        ref = a.get("href") or a.get("src")
+        if tag in ("link", "script", "img") and ref:
+            self.assets.append(ref)
+        if tag == "script" and a.get("type") == "application/ld+json":
+            self.jsonld += 1
+            self.in_ld = True
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+        if tag == "script":
+            self.in_ld = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+
+def main():
+    errors, warnings = [], []
+    pages = sorted(ROOT.glob("*.html")) + sorted((ROOT / "services").glob("*.html"))
+    titles, descriptions, canonicals = {}, {}, {}
+
+    for page in pages:
+        rel = page.relative_to(ROOT).as_posix()
+        parser = PageParser()
+        parser.feed(page.read_text(encoding="utf-8"))
+        root = "../" if "/" in rel else ""
+
+        if parser.h1 != 1:
+            errors.append(f"{rel} : {parser.h1} balise(s) <h1> (1 attendue)")
+        if not parser.title.strip():
+            errors.append(f"{rel} : <title> manquant")
+        if not parser.description.strip():
+            errors.append(f"{rel} : meta description manquante")
+        elif len(parser.description) > 165:
+            warnings.append(f"{rel} : description de {len(parser.description)} caracteres (> 165)")
+        if not parser.canonical.startswith(BASE):
+            errors.append(f"{rel} : canonical absente ou incoherente avec {BASE}")
+        if parser.jsonld == 0 and rel != "404.html":
+            warnings.append(f"{rel} : aucune donnee structuree JSON-LD")
+        if rel == "404.html" and "noindex" not in parser.robots:
+            errors.append("404.html devrait etre en noindex")
+
+        for key, value, store in (("title", parser.title, titles), ("description", parser.description, descriptions), ("canonical", parser.canonical, canonicals)):
+            if value in store:
+                errors.append(f"{rel} : {key} duplique avec {store[value]}")
+            store[value] = rel
+
+        for ref in parser.links + parser.assets:
+            if ref.startswith(("http://", "https://", "mailto:", "tel:", "#", "data:")):
+                continue
+            clean = ref.split("#", 1)[0].split("?", 1)[0]
+            if not clean:
+                continue
+            target = (page.parent / clean).resolve()
+            if not target.exists():
+                errors.append(f"{rel} : lien ou fichier introuvable -> {ref}")
+
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
+    for loc in locs:
+        parsed = urlparse(loc)
+        if not parsed.netloc or not parsed.path:
+            errors.append(f"sitemap.xml : URL invalide {loc}")
+            continue
+        path = ROOT / parsed.path.lstrip("/")
+        if parsed.path in ("/", ""):
+            path = ROOT / "index.html"
+        if not path.exists():
+            errors.append(f"sitemap.xml : page absente pour {loc}")
+    for page in pages:
+        if page.name == "404.html":
+            continue
+        expected = f"{BASE}/" + ("" if page.name == "index.html" else page.relative_to(ROOT).as_posix())
+        if expected not in locs:
+            errors.append(f"sitemap.xml : {expected} absent")
+
+    print(f"Pages analysees : {len(pages)} | URLs dans le sitemap : {len(locs)}")
+    print(f"Domaine de reference : {BASE}")
+    for warning in warnings:
+        print("  ⚠ " + warning)
+    for error in errors:
+        print("  ✗ " + error)
+    if errors:
+        print(f"\n{len(errors)} erreur(s) — corriger avant mise en ligne.")
+        return 1
+    print("\n✓ Aucune erreur bloquante.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

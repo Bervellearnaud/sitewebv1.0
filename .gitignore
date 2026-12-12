@@ -1,0 +1,13 @@
+# Fichiers generes localement / outils
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Ne pas versionner les secrets ou fichiers d'environnement
+.env
+.env.*
+
+# Dependances eventuelles
+node_modules/
+.venv/
