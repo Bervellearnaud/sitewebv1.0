@@ -100,6 +100,7 @@ def build(domain):
         "Allow: /\n"
         "Disallow: /scripts/\n"
         "Disallow: /deploy/\n"
+        "Disallow: /api/\n"
         "\n"
         f"Sitemap: {templates.absolute('sitemap.xml')}\n",
     )
@@ -127,7 +128,7 @@ def build(domain):
     print(f"✓ robots.txt, site.webmanifest, favicon.svg")
     print(f"✓ domaine utilise : {CONFIG['site_url']}")
     if CONFIG["site_url"] == "https://www.techzen.ci":
-        print("  ⚠️  Domaine provisoire : relancez avec --domain https://votre-domaine.ci")
+        print("  ⚠️  techzen.ci est confirme ; validez le choix www / sans www avec --domain")
 
 
 def main():

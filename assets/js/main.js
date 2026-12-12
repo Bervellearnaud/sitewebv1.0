@@ -1,10 +1,11 @@
 /* ==========================================================================
    TECHZEN — Interactions du site (aucune bibliotheque externe)
-   - menu mobile accessible
+   - menu mobile et menu deroulant "Services" accessibles (clavier + souris)
    - en-tete compact au defilement
    - apparitions au defilement (respecte prefers-reduced-motion)
    - accordeon FAQ, filtres de services
-   - validation du formulaire + preparation d'un e-mail (pas de backend)
+   - formulaire de devis : validation, envoi via api/contact.php (SMTP),
+     repli sur l'ouverture de la messagerie si l'endpoint n'est pas disponible
    ========================================================================== */
 (function () {
   'use strict';
@@ -40,6 +41,45 @@
       if (event.key === 'Escape' && nav.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
     });
     window.addEventListener('resize', function () { if (window.innerWidth > 900) { setOpen(false); } });
+  }
+
+  /* Menu deroulant "Services" : clic, survol (desktop) et clavier */
+  var dropdown = $('[data-nav-dropdown]');
+  if (dropdown) {
+    var dropToggle = $('[data-dropdown-toggle]', dropdown);
+    var menu = $('[data-dropdown-menu]', dropdown);
+    var hoverCapable = window.matchMedia && window.matchMedia('(min-width: 901px) and (hover: hover)');
+
+    var setDropdown = function (open) {
+      menu.hidden = !open;
+      dropdown.classList.toggle('is-open', open);
+      dropToggle.setAttribute('aria-expanded', String(open));
+      dropToggle.setAttribute('aria-label', open ? 'Masquer la liste des services' : 'Afficher la liste des services');
+    };
+
+    dropToggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setDropdown(menu.hidden);
+    });
+
+    dropdown.addEventListener('mouseenter', function () {
+      if (hoverCapable && hoverCapable.matches) { setDropdown(true); }
+    });
+    dropdown.addEventListener('mouseleave', function () {
+      if (hoverCapable && hoverCapable.matches) { setDropdown(false); }
+    });
+    dropdown.addEventListener('focusout', function (event) {
+      if (!dropdown.contains(event.relatedTarget)) { setDropdown(false); }
+    });
+    document.addEventListener('click', function (event) {
+      if (!dropdown.contains(event.target)) { setDropdown(false); }
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !menu.hidden) { setDropdown(false); dropToggle.focus(); }
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth <= 900) { setDropdown(false); }
+    });
   }
 
   /* Apparition progressive des blocs (classe ajoutee par JS : le site reste
@@ -94,13 +134,23 @@
 
   /* Formulaire de devis
      ---------------------------------------------------------------------
-     Version statique : aucune donnee n'est envoyee a un serveur. Le script
-     valide les champs puis prepare un e-mail dans la messagerie du visiteur.
-     Pour un vrai envoi, remplacer ce bloc par un appel fetch() vers votre
-     endpoint (hebergeur, service de formulaire ou fonction serverless).     */
+     En production : POST JSON vers api/contact.php, qui envoie le message
+     par SMTP authentifie a mysupport@techzen.ci (voir deploy/README.md).
+     Si l'endpoint n'est pas disponible (aperçu statique, maintenance),
+     on propose un repli honnete : ouvrir un e-mail pref rempli.           */
   var form = $('#devis-form');
   if (form) {
     var feedback = $('#form-feedback');
+    var button = form.querySelector('button[type="submit"]');
+    var endpoint = form.getAttribute('data-endpoint') || 'api/contact.php';
+    var recipient = form.getAttribute('data-email') || 'mysupport@techzen.ci';
+    var buttonLabel = button ? button.innerHTML : '';
+
+    var escapeHtml = function (value) {
+      var node = document.createElement('div');
+      node.textContent = String(value);
+      return node.innerHTML;
+    };
 
     var clearErrors = function () {
       $$('.field__error', form).forEach(function (node) { node.textContent = ''; });
@@ -115,6 +165,53 @@
       return input;
     };
 
+    var showFeedback = function (html, tone) {
+      feedback.className = 'form__feedback' + (tone ? ' form__feedback--' + tone : '');
+      feedback.innerHTML = html;
+      feedback.hidden = false;
+      feedback.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    };
+
+    var restoreButton = function () {
+      if (!button) { return; }
+      button.disabled = false;
+      button.removeAttribute('aria-busy');
+      button.innerHTML = buttonLabel;
+    };
+
+    var mailtoLink = function (p) {
+      var subject = 'Demande de devis — ' + p.service;
+      var body = [
+        'Bonjour,',
+        '',
+        'Je souhaite échanger avec TECHZEN au sujet du projet suivant :',
+        '',
+        p.message,
+        '',
+        '— Coordonnées —',
+        'Nom : ' + p.nom,
+        'Entreprise : ' + (p.entreprise || 'Non précisée'),
+        'E-mail : ' + p.email,
+        'Téléphone : ' + (p.telephone || 'Non précisé'),
+        'Prestation : ' + p.service,
+        '',
+        'Message préparé depuis le site TECHZEN.'
+      ].join('\n');
+      return 'mailto:' + recipient + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    };
+
+    var fallback = function (p, reason) {
+      var intro = reason
+        ? '<strong>L’envoi direct n’a pas abouti.</strong> ' + escapeHtml(reason) + ' Vous pouvez tout de même nous écrire avec le bouton ci-dessous.'
+        : '<strong>Le service d’envoi du site n’est pas actif sur cet aperçu.</strong> Vous pouvez nous écrire directement avec le bouton ci-dessous.';
+      showFeedback(
+        intro +
+        '<br><a class="btn btn--primary" href="' + mailtoLink(p) + '">Ouvrir ma messagerie</a>' +
+        '<br><small>Sinon, écrivez à ' + escapeHtml(recipient) + '.</small>',
+        'fallback'
+      );
+    };
+
     form.addEventListener('submit', function (event) {
       event.preventDefault();
       clearErrors();
@@ -127,7 +224,6 @@
       var email = String(data.get('email') || '').trim();
       var message = String(data.get('message') || '').trim();
       var consent = Boolean(data.get('consent'));
-      var service = String(data.get('service') || 'Non précisé');
       var firstInvalid = null;
 
       if (nom.length < 2) { firstInvalid = setError('nom', 'Indiquez votre nom et prénom.') || firstInvalid; }
@@ -141,32 +237,58 @@
         return;
       }
 
-      var subject = 'Demande de devis — ' + service;
-      var body = [
-        'Bonjour,',
-        '',
-        'Je souhaite échanger avec TECHZEN au sujet du projet suivant :',
-        '',
-        message,
-        '',
-        '— Coordonnées —',
-        'Nom : ' + nom,
-        'Entreprise : ' + (String(data.get('entreprise') || '').trim() || 'Non précisée'),
-        'E-mail : ' + email,
-        'Téléphone : ' + (String(data.get('telephone') || '').trim() || 'Non précisé'),
-        'Prestation : ' + service,
-        '',
-        'Message envoyé depuis le site TECHZEN.'
-      ].join('\n');
+      var payload = {
+        nom: nom,
+        entreprise: String(data.get('entreprise') || '').trim(),
+        email: email,
+        telephone: String(data.get('telephone') || '').trim(),
+        service: String(data.get('service') || 'Non précisé'),
+        message: message,
+        consent: consent,
+        website: String(form.elements.website ? form.elements.website.value : '')
+      };
 
-      var mailto = 'mailto:' + (form.getAttribute('data-email') || 'contact@techzen.ci') +
-        '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      feedback.hidden = true;
+      if (button) {
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.innerHTML = 'Envoi en cours…';
+      }
 
-      feedback.innerHTML = '<strong>Votre message est prêt.</strong> Cliquez sur le bouton ci-dessous pour l’ouvrir dans votre messagerie, puis envoyez-le. ' +
-        '<br><a class="btn btn--primary" href="' + mailto + '">Ouvrir ma messagerie</a>' +
-        '<br><small>Si rien ne se passe, écrivez directement à ' + (form.getAttribute('data-email') || 'contact@techzen.ci') + '.</small>';
-      feedback.hidden = false;
-      feedback.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      };
+      if (controller) { options.signal = controller.signal; }
+      var timer = window.setTimeout(function () { if (controller) { controller.abort(); } }, 12000);
+
+      fetch(endpoint, options)
+        .then(function (response) {
+          var type = response.headers.get('content-type') || '';
+          if (!response.ok || type.indexOf('application/json') === -1) { throw new Error('endpoint indisponible'); }
+          return response.json();
+        })
+        .then(function (result) {
+          window.clearTimeout(timer);
+          restoreButton();
+          if (!result || result.ok !== true) {
+            fallback(payload, result && result.error ? result.error : null);
+            return;
+          }
+          form.reset();
+          showFeedback(
+            '<strong>Votre demande a bien été envoyée.</strong> Nous vous répondrons à l’adresse ' +
+            escapeHtml(payload.email) + '.', 'success'
+          );
+        })
+        .catch(function () {
+          window.clearTimeout(timer);
+          restoreButton();
+          fallback(payload, null);
+        });
     });
   }
 })();
