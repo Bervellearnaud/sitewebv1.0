@@ -4,6 +4,8 @@ Site statique de l'agence digitale ivoirienne **TECHZEN** (Abidjan) : HTML, CSS 
 
 > Objectif de l'agence : *digitaliser toutes les entreprises du pays*.
 > 8 services, 14 pages HTML, dont une page dédiée à chaque prestation pour le référencement local.
+>
+> **v2** : menu déroulant « Services » dans la barre de navigation (8 prestations regroupées par catégorie) et formulaire de devis connecté à `mysupport@techzen.ci` via SMTP.
 
 ---
 
@@ -59,7 +61,15 @@ Aucune installation, aucune clé API, aucun `npm install`.
 ├── sitemap.xml                   13 URL publiques
 ├── robots.txt
 ├── site.webmanifest
-├── deploy/.htaccess.example      Exemple Apache : HTTPS, www, 404, cache, compression
+├── api/                          Endpoint du formulaire (PHP + SMTP)
+│   ├── contact.php               Validation + envoi du message
+│   ├── smtp-client.php           Client SMTP sans dépendance
+│   ├── config.example.php        Modèle sans secret
+│   └── .htaccess                 Protection des fichiers sensibles
+├── deploy/                       Aide au déploiement (ne pas téléverser)
+│   ├── .htaccess.example         Apache : HTTPS, www, 404, cache, compression
+│   ├── README.md                 Connexion de la messagerie mysupport@techzen.ci
+│   └── test-smtp.php             Test CLI de la connexion SMTP
 ├── scripts/                      Générateur + contenu + contrôles (outils, pas à déployer)
 └── SEO-GOOGLE-SEARCH-CONSOLE.md Guide complet de référencement
 ```
@@ -72,8 +82,9 @@ Le site contient volontairement des **valeurs provisoires**. Toutes sont central
 
 | Élément | Valeur actuelle | Action |
 | --- | --- | --- |
-| Nom de domaine | `https://www.techzen.ci` | Régénérer avec le vrai domaine (voir ci-dessous) |
-| E-mail | `contact@techzen.ci` | Remplacer dans `CONFIG["email"]` |
+| Nom de domaine | `https://www.techzen.ci` (domaine `techzen.ci` confirmé) | Confirmer le choix `www` / sans `www`, puis régénérer (voir ci-dessous) |
+| E-mail | `mysupport@techzen.ci` ✅ | Adresse fournie, déjà propagée sur le site, le JSON-LD et le formulaire ; à confirmer |
+| Mot de passe messagerie | **absent, volontairement** | À saisir sur l'hébergement dans `api/config.local.php` ou en variable d'environnement — jamais dans Git ni dans le chat |
 | Téléphone | `+225 XX XX XX XX XX` | Remplacer `CONFIG["phone"]` **et** `phone_href` |
 | Adresse | `Abidjan, Côte d'Ivoire` | Ajouter la rue / commune / boîte postale réelles |
 | Raison sociale, immatriculation, hébergeur | « à compléter » | Compléter `mentions-legales.html` via `CONFIG` |
@@ -99,17 +110,21 @@ Cette commande régénère les 14 pages ainsi que les balises `canonical`, Open 
 
 ---
 
-## 5. Le formulaire de contact
+## 5. Le formulaire de contact et la messagerie
 
-Le formulaire est **fonctionnel côté navigateur** : validation des champs, messages d'erreur accessibles, champ anti-spam, puis préparation d'un e-mail dans la messagerie du visiteur. Il n'y a **ni backend ni stockage de données**, donc aucun envoi automatique pour l'instant.
+Le formulaire valide les champs côté navigateur, puis envoie un `POST` JSON à **`api/contact.php`**. Ce script PHP relaie le message par **SMTP authentifié** vers `mysupport@techzen.ci` :
 
-Pour un vrai envoi avant mise en ligne, choisir une option et remplacer le bloc correspondant dans `assets/js/main.js` :
+- serveur sortant `mail.techzen.ci`, port **465** en SSL/TLS (ou 587 en STARTTLS) ;
+- utilisateur `mysupport@techzen.ci`, mot de passe **uniquement côté serveur** ;
+- `Reply-To` = e-mail du visiteur : répondre au message suffit pour le recontacter ;
+- aucune base de données : les données ne sont pas stockées sur l'hébergement web ;
+- protections : champ piège anti-spam, limite de 20 s entre deux envois, nettoyage des en-têtes, taille maximale, réponses JSON sans détail technique.
 
-1. endpoint PHP / Node fourni par votre hébergeur (recommandé, données chez vous) ;
-2. service de formulaire tiers type Formspree / EmailJS (vérifier la conformité et la confidentialité) ;
-3. fonction serverless chez votre hébergeur.
+👉 **Procédure complète (mot de passe, test, SPF/DKIM/DMARC, dépannage) : `deploy/README.md`.**
 
-Pensez alors à mettre à jour la section « Données personnelles » de `mentions-legales.html` et la note affichée sous le formulaire.
+Si l'endpoint n'est pas disponible (aperçu statique sans PHP, maintenance), le formulaire **bascule automatiquement** sur l'ouverture d'un e-mail pré-rempli vers `mysupport@techzen.ci` : aucun faux message « envoyé » n'est affiché.
+
+> 🔐 Ne communiquez jamais le mot de passe de la messagerie dans une conversation, et ne le versionnez pas. La capture indique « Utilisez le mot de passe du compte de messagerie » : saisissez-le vous-même dans `api/config.local.php` sur l'hébergement.
 
 ---
 
@@ -117,10 +132,11 @@ Pensez alors à mettre à jour la section « Données personnelles » de `mentio
 
 1. Activer le **certificat SSL / HTTPS** (souvent gratuit, Let's Encrypt, dans cPanel).
 2. Choisir une seule URL canonique et rediriger les autres en **301** (http → https, non-www → www, `/index.html` → `/`).
-3. Téléverser à la racine (public_html / www) **uniquement** : les `.html`, `assets/`, `services/`, `sitemap.xml`, `robots.txt`, `site.webmanifest`, `404.html`. Ne pas téléverser `scripts/`, `deploy/`, `README.md` ni les documents de travail.
+3. Téléverser à la racine (public_html / www) **uniquement** : les `.html`, `assets/`, `services/`, `api/`, `sitemap.xml`, `robots.txt`, `site.webmanifest`, `404.html`. Ne pas téléverser `scripts/`, `deploy/`, `README.md` ni les documents de travail.
 4. Adapter puis copier `deploy/.htaccess.example` en `.htaccess` si l'hébergement est Apache (sinon transposer les règles en Nginx).
 5. Vérifier dans un navigateur : `https://votre-domaine.ci/robots.txt`, `/sitemap.xml`, une page de service, une URL inexistante (doit afficher la page 404), et le cadenas HTTPS.
-6. Passer la **checklist de mise en ligne** en fin de `SEO-GOOGLE-SEARCH-CONSOLE.md`, puis créer la propriété Search Console et soumettre le sitemap.
+6. Créer `api/config.local.php` avec le mot de passe SMTP, lancer `php deploy/test-smtp.php` en SSH, puis envoyer une vraie demande depuis `/contact.html#devis` et vérifier la réception dans `mysupport@techzen.ci` (détails dans `deploy/README.md`).
+7. Passer la **checklist de mise en ligne** en fin de `SEO-GOOGLE-SEARCH-CONSOLE.md`, puis créer la propriété Search Console et soumettre le sitemap.
 
 > 🔐 Ne communiquez jamais vos identifiants d'hébergement, DNS ou Google dans une conversation. Saisissez-les vous-même dans les interfaces officielles ; je peux vous guider étape par étape.
 
@@ -154,7 +170,8 @@ python3 -m http.server 3000 --bind 0.0.0.0                         # aperçu loc
 ## 9. Limites connues de cette v1
 
 - Pas de CMS : la modification du contenu passe par les scripts (ou un CMS à intégrer dans un second temps).
-- Pas de backend : formulaire en mode « préparation d'e-mail », mentions légales à faire valider.
+- Le formulaire nécessite **PHP ≥ 7.3 + OpenSSL** et le mot de passe SMTP saisi sur l'hébergement ; sinon il bascule sur l'ouverture de la messagerie du visiteur.
+- Mentions légales : la durée de conservation des courriels reste à préciser par l'agence.
 - Aucun chiffre, client, avis ou tarif inventé : ces éléments doivent venir de vous.
-- Le domaine, les coordonnées et les horaires sont des **placeholders** : ne publiez pas tant qu'ils ne sont pas remplacés.
+- Le choix `www` / sans `www`, le téléphone, l'adresse et les horaires restent des **placeholders** : ne publiez pas tant qu'ils ne sont pas remplacés. L'e-mail `mysupport@techzen.ci` est confirmé.
 - Le contenu rédactionnel est une proposition : faites-le relire par l'agence pour coller à votre vocabulaire et à vos engagements commerciaux.

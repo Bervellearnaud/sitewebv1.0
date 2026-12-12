@@ -1,0 +1,11 @@
+# Empecher le listage du repertoire et l'acces direct aux fichiers sensibles.
+Options -Indexes
+
+<FilesMatch "^(config\.local\.php|.*\.log)$">
+  Require all denied
+</FilesMatch>
+
+# Refuser l'acces direct aux bibliotheques incluses (aucun effet en CLI).
+<FilesMatch "^(smtp-client\.php)$">
+  Require all denied
+</FilesMatch>

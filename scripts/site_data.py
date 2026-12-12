@@ -13,10 +13,12 @@ CONFIG = {
     "brand": "TECHZEN",
     "baseline": "Agence digitale à Abidjan",
     "mission": "Digitaliser toutes les entreprises du pays",
-    # >>> A REMPLACER par le nom de domaine reel (sans slash final) <<<
+    # La capture des parametres mail confirme le domaine techzen.ci.
+    # >>> A CONFIRMER : choix final www / sans www, puis regenerer avec --domain <<<
     "site_url": "https://www.techzen.ci",
-    # >>> A REMPLACER par les vraies coordonnees de l'agence <<<
-    "email": "contact@techzen.ci",
+    # Adresse de reception des demandes du formulaire (fournie par le client)
+    "email": "mysupport@techzen.ci",
+    # >>> A REMPLACER par les autres coordonnees reelles de l'agence <<<
     "phone": "+225 XX XX XX XX XX",
     "phone_href": "tel:+2250000000000",
     "address": "Abidjan, Côte d'Ivoire",

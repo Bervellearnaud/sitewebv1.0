@@ -243,9 +243,9 @@ Rappel utile : Google indique qu'il faut généralement quelques semaines pour j
 5. **Vos engagements commerciaux réels** : délais, formules de maintenance, fourchettes de prix, zones d'intervention confirmées.
 6. **Le lien de votre fiche Google Business Profile** (ou le droit de la créer avec vous).
 7. **La personne qui publiera les contenus** et la fréquence possible (objectif : 2 par mois).
-8. Le choix du **backend du formulaire** (endpoint hébergeur, service tiers ou fonction serverless).
+8. La confirmation que le **mot de passe SMTP** a été saisi sur l'hébergement (`api/config.local.php`) — sans nous le transmettre — et qu'un e-mail de test a bien été reçu dans `mysupport@techzen.ci`.
 
-> 🔐 Ne m'envoyez jamais de mots de passe, tokens ou accès DNS/hébergement dans la conversation. Gardez-les chez vous et saisissez-les directement dans les interfaces officielles ; je vous guide étape par étape.
+> 🔐 Ne m'envoyez jamais de mots de passe (hébergement, messagerie), tokens ou accès DNS/hébergement dans la conversation. Gardez-les chez vous et saisissez-les directement dans les interfaces officielles ; je vous guide étape par étape.
 
 ---
 
@@ -255,7 +255,8 @@ Rappel utile : Google indique qu'il faut généralement quelques semaines pour j
 - [ ] `python3 scripts/check_site.py` → aucune erreur
 - [ ] Coordonnées, mentions légales et formulaire remplacés / validés
 - [ ] HTTPS + redirection 301 unique + `.htaccess` adapté
-- [ ] Fichiers publics téléversés, `scripts/` et `deploy/` absents du serveur
+- [ ] Fichiers publics téléversés (dont `api/`), `scripts/` et `deploy/` absents du serveur
+- [ ] `api/config.local.php` créé avec le mot de passe SMTP, `php deploy/test-smtp.php` validé, e-mail de test reçu dans `mysupport@techzen.ci`
 - [ ] `/robots.txt`, `/sitemap.xml`, une page de service et une 404 testés en direct
 - [ ] Propriété **Domaine** Search Console vérifiée par DNS TXT
 - [ ] `sitemap.xml` soumis → statut « Réussi », 13 URL découvertes

@@ -510,7 +510,7 @@ def contact(root=""):
     <div class="form-card">
       <h2>Demander un devis</h2>
       <p class="form-card__lead">Les champs marqués d'un astérisque sont obligatoires.</p>
-      <form class="form" id="devis-form" data-email="{CONFIG['email']}" novalidate>
+      <form class="form" id="devis-form" data-email="{CONFIG['email']}" data-endpoint="{root}api/contact.php" novalidate>
         <div class="form__row">
           <div class="field">
             <label for="nom">Nom et prénom <span aria-hidden="true">*</span></label>
@@ -555,8 +555,8 @@ def contact(root=""):
           <label for="website">Ne pas remplir ce champ</label>
           <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
         </div>
-        <button class="btn btn--primary btn--block" type="submit">Préparer ma demande {icon('arrow')}</button>
-        <p class="form__note">Ce formulaire prépare un e-mail dans votre messagerie : aucune donnée n'est stockée ni transmise par ce site. Branchez-le à votre hébergeur pour un envoi automatique avant la mise en ligne.</p>
+        <button class="btn btn--primary btn--block" type="submit">Envoyer ma demande {icon('arrow')}</button>
+        <p class="form__note">Votre message est envoyé par e-mail à {e(CONFIG['email'])}. Vos informations servent uniquement à vous recontacter et ne sont pas stockées sur le site. <a href="{root}mentions-legales.html">Mentions légales</a>.</p>
         <div class="form__feedback" id="form-feedback" role="status" aria-live="polite" hidden></div>
       </form>
     </div>
@@ -610,8 +610,8 @@ def legal(root=""):
     <p>Les textes, éléments graphiques, photographies, logos et éléments de code présents sur ce site sont la propriété de TECHZEN ou de leurs titulaires respectifs. Toute reproduction ou représentation, totale ou partielle, sans autorisation écrite préalable est interdite.</p>
 
     <h2>Données personnelles</h2>
-    <p>Le formulaire de contact ne conserve aucune donnée sur le site : il prépare un message dans la messagerie du visiteur, adressé à {e(CONFIG['email'])}. Lorsque le formulaire sera connecté à un service d'envoi, cette page devra préciser la finalité du traitement, sa durée de conservation, le responsable de traitement et les modalités d'exercice des droits des personnes concernées.</p>
-    <p>Les informations transmises sont destinées uniquement à TECHZEN, pour répondre aux demandes de contact et établir des devis. Elles ne sont ni revendues ni transmises à des tiers à des fins commerciales.</p>
+    <p>Le formulaire de contact transmet les informations saisies (nom, entreprise, adresse e-mail, téléphone, prestation recherchée et message) sous forme de courrier électronique à <a href="mailto:{CONFIG['email']}">{e(CONFIG['email'])}</a>, via le serveur de messagerie de l'agence. Aucune base de données n'est utilisée sur le site : les données ne sont pas conservées sur l'hébergement web, elles arrivent directement dans la boîte de réception de TECHZEN.</p>
+    <p><strong>Finalité :</strong> répondre aux demandes de contact et établir des devis. <strong>Responsable de traitement :</strong> {e(CONFIG['legal_name'])}. <strong>Destinataires :</strong> l'équipe TECHZEN uniquement ; aucune revente ni transmission à des tiers à des fins commerciales. <strong>Durée de conservation :</strong> à préciser par l'agence selon sa politique de conservation des courriels. <strong>Vos droits :</strong> pour consulter, corriger ou supprimer vos données, écrivez à <a href="mailto:{CONFIG['email']}">{e(CONFIG['email'])}</a>.</p>
 
     <h2>Cookies et mesure d'audience</h2>
     <p>Ce site n'utilise aucun cookie publicitaire et aucun traceur tiers. Si un outil de mesure d'audience est ajouté ultérieurement, sa configuration et les possibilités de refus devront être décrites ici, conformément à la réglementation applicable en Côte d'Ivoire.</p>

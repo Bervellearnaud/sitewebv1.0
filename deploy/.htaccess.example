@@ -42,6 +42,13 @@ ErrorDocument 404 /404.html
   Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
+# --- 5b. Protegér la configuration SMTP locale ------------------------------
+# Le mot de passe de messagerie vit dans api/config.local.php (hors Git).
+# Ce fichier ne doit jamais etre lisible depuis un navigateur.
+<FilesMatch "^(config\.local\.php|.*\.log)$">
+  Require all denied
+</FilesMatch>
+
 # --- 6. Ne pas exposer les outils de generation ------------------------------
 # Idealement : ne pas televerser /scripts ni /deploy sur le serveur de production.
 RedirectMatch 404 ^/(scripts|deploy)/.*$

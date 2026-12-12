@@ -144,6 +144,55 @@ button { cursor: pointer; }
 .nav-toggle[aria-expanded="true"] .nav-toggle__close { display: grid; }
 body.nav-open { overflow: hidden; }
 
+/* 4b. Menu deroulant "Services" ------------------------------------------ */
+.nav__item--dropdown { position: relative; }
+.nav__group { display: inline-flex; align-items: center; gap: .1rem; }
+.nav__dropdown-toggle {
+  display: grid; place-items: center; width: 28px; height: 28px;
+  padding: 0; background: transparent; border: 0; border-radius: 8px; color: #34435b;
+}
+.nav__dropdown-toggle:hover, .nav__dropdown-toggle[aria-expanded="true"] { color: var(--orange); background: var(--orange-soft); }
+.nav__dropdown-toggle .icon { width: 1rem; height: 1rem; transition: transform .2s ease; }
+.nav__item--dropdown.is-open .nav__dropdown-toggle .icon { transform: rotate(180deg); }
+.nav__dropdown {
+  position: absolute; top: calc(100% + .85rem); left: 50%; transform: translateX(-50%);
+  z-index: 60; width: min(680px, 78vw);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem 1rem;
+  padding: 1.1rem; background: #fff; border: 1px solid var(--line);
+  border-radius: 16px; box-shadow: var(--shadow-lg);
+}
+.nav__dropdown::before {
+  content: ""; position: absolute; top: -7px; left: 50%; transform: translateX(-50%) rotate(45deg);
+  width: 12px; height: 12px; background: #fff;
+  border-left: 1px solid var(--line); border-top: 1px solid var(--line);
+}
+.nav__dropdown__label { margin: 0 0 .4rem; padding: 0 .55rem; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.nav__dropdown__group ul { display: grid; gap: 2px; }
+.nav__dropdown__group a { display: flex; align-items: center; gap: .55rem; padding: .5rem .55rem; border-radius: 9px; font-size: .86rem; line-height: 1.3; color: var(--text); }
+.nav__dropdown__group a:hover, .nav__dropdown__group a:focus-visible { background: var(--orange-soft); color: var(--orange); }
+.nav__dropdown__group .icon { width: 1.05rem; height: 1.05rem; color: var(--orange); }
+.nav__dropdown__all { grid-column: 1 / -1; margin-top: .35rem; padding-top: .7rem; border-top: 1px solid var(--line); }
+.nav__dropdown__all a { display: inline-flex; align-items: center; gap: .5rem; padding: .3rem .55rem; color: var(--orange); font-size: .86rem; font-weight: 700; }
+.nav__dropdown__all .icon { width: 1rem; height: 1rem; }
+
+@media (max-width: 900px) {
+  .nav__item--dropdown { position: static; }
+  .nav__group { display: flex; align-items: center; width: 100%; border-bottom: 1px solid var(--line); }
+  .nav__group .nav__link { flex: 1; border-bottom: 0; }
+  .nav__dropdown {
+    position: static; transform: none; width: auto; grid-template-columns: 1fr;
+    gap: .5rem; padding: .5rem 0 1rem 1rem; border: 0; border-radius: 0;
+    box-shadow: none; background: transparent;
+  }
+  .nav__dropdown::before { display: none; }
+  .nav__dropdown__all { margin-top: 0; }
+}
+
+/* Etats du formulaire ---------------------------------------------------- */
+.btn[disabled] { opacity: .7; cursor: progress; transform: none; box-shadow: none; }
+.form__feedback--fallback { background: #fff7ed; border-color: #fed7aa; color: #8a4a12; }
+.form__feedback--fallback .btn { color: #fff; }
+
 /* 5. Hero ---------------------------------------------------------------- */
 .hero {
   position: relative; overflow: hidden; isolation: isolate;

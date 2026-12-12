@@ -7,6 +7,9 @@ Thumbs.db
 # Ne pas versionner les secrets ou fichiers d'environnement
 .env
 .env.*
+api/config.local.php
+api/*.log
+*.local.php
 
 # Dependances eventuelles
 node_modules/

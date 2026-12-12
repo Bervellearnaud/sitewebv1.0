@@ -22,6 +22,7 @@ ICONS = {
     "arrow": '<path d="M4 12h15m-6-6 6 6-6 6"/>',
     "menu": '<path d="M4 7h16M4 12h16M4 17h16"/>',
     "close": '<path d="m6 6 12 12M18 6 6 18"/>',
+    "chevron": '<path d="m6 9 6 6 6-6"/>',
     "mail": '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/>',
     "phone": '<path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 6.5 6.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3Z"/>',
     "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
@@ -106,6 +107,25 @@ def brand(root):
 </a>"""
 
 
+def services_dropdown(root):
+    """Menu deroulant des 8 prestations, regroupees par categorie."""
+    groups = []
+    for category in CATEGORIES:
+        links = "".join(
+            f'<li><a href="{root}services/{s["slug"]}.html">{icon(s["icon"])}<span>{e(s["short"])}</span></a></li>'
+            for s in SERVICES_FOOTER if s["category"] == category["id"]
+        )
+        groups.append(
+            f'<li class="nav__dropdown__group"><p class="nav__dropdown__label">{e(category["label"])}</p><ul>{links}</ul></li>'
+        )
+    return (
+        '<ul class="nav__dropdown" id="services-menu" data-dropdown-menu hidden>\n'
+        + "".join(groups)
+        + f'<li class="nav__dropdown__all"><a href="{root}services.html">Voir tous les services {icon("arrow")}</a></li>\n'
+        + "</ul>"
+    )
+
+
 def header(root, active=""):
     links = [
         ("Accueil", f"{root}index.html", "home"),
@@ -113,18 +133,30 @@ def header(root, active=""):
         ("À propos", f"{root}a-propos.html", "about"),
         ("Contact", f"{root}contact.html", "contact"),
     ]
-    items = "".join(
-        f'<li><a class="nav__link{" is-active" if active == key else ""}" href="{href}"'
-        + (' aria-current="page"' if active == key else "")
-        + f'>{label}</a></li>'
-        for label, href, key in links
-    )
+    items = []
+    for label, href, key in links:
+        css = " is-active" if active == key else ""
+        aria = ' aria-current="page"' if active == key else ""
+        if key == "services":
+            items.append(
+                '<li class="nav__item nav__item--dropdown" data-nav-dropdown>\n'
+                '  <div class="nav__group">'
+                f'<a class="nav__link{css}" href="{href}"{aria}>{label}</a>'
+                '<button class="nav__dropdown-toggle" type="button" data-dropdown-toggle'
+                ' aria-controls="services-menu" aria-expanded="false" aria-label="Afficher la liste des services">'
+                f'{icon("chevron")}</button>\n'
+                '  </div>\n'
+                f'  {services_dropdown(root)}\n'
+                '</li>'
+            )
+        else:
+            items.append(f'<li class="nav__item"><a class="nav__link{css}" href="{href}"{aria}>{label}</a></li>')
     return f"""<a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="site-header" id="site-header">
   <div class="container site-header__inner">
     {brand(root)}
     <nav class="nav" id="primary-nav" aria-label="Navigation principale">
-      <ul class="nav__list">{items}</ul>
+      <ul class="nav__list">{''.join(items)}</ul>
       <a class="btn btn--primary btn--sm nav__cta" href="{root}contact.html#devis">Demander un devis {icon('arrow')}</a>
     </nav>
     <button class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" aria-label="Ouvrir le menu">
