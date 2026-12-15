@@ -2,6 +2,8 @@
 
 Ce dossier contient uniquement des fichiers d'aide au déploiement. **Ne pas téléverser `deploy/` ni `scripts/` sur le serveur de production.**
 
+> 📘 **Procédure complète de mise en ligne (TPEcloud, domaine `www.techzen.ci`) : [`DEPLOIEMENT.md`](../DEPLOIEMENT.md)** — prérequis, DNS/HTTPS, liste des fichiers, tests, Search Console, désactivation du site Netlify résiduel et fiche de validation. Ce fichier-ci se concentre sur la messagerie SMTP.
+
 ---
 
 ## 1. Ce que disent les paramètres de votre capture
@@ -26,8 +28,10 @@ Ce dossier contient uniquement des fichiers d'aide au déploiement. **Ne pas té
 | `api/smtp-client.php` | Client SMTP minimal, sans dépendance (SSL implicite 465 / STARTTLS 587, AUTH LOGIN) |
 | `api/config.example.php` | Modèle de configuration **sans secret** |
 | `api/config.local.php` | **À créer sur le serveur**, contient le mot de passe, ignoré par Git |
-| `api/.htaccess` | Interdit le listage du dossier et l'accès direct aux fichiers sensibles (Apache) |
+| `api/.htaccess` | Protège `config.local.php`, les logs et `smtp-client.php` — compatible Apache 2.2/2.4 et LiteSpeed, **sans directive `Options`** (cause d'erreur 500 sur TPEcloud) |
+| `api/index.html` | Empêche le listage du dossier sans recourir à `Options -Indexes` |
 | `assets/js/main.js` | Envoi `fetch` vers `api/contact.php` + repli automatique vers la messagerie du visiteur si l'endpoint est indisponible |
+| `deploy/preflight.php` | Script CLI de pré-vérification : PHP, OpenSSL, DNS, ports 465/587, présence du mot de passe (sans l'afficher) |
 | `deploy/test-smtp.php` | Script CLI de test de connexion SMTP |
 | `deploy/.htaccess.example` | HTTPS, redirection canonique, cache, compression, protection de `config.local.php` |
 
@@ -41,7 +45,7 @@ Le formulaire conserve un **repli honnête** : si le PHP n'est pas exécuté (ap
 
 ### Étape 1 — Vérifier PHP
 
-Le endpoint nécessite **PHP ≥ 7.3** avec l'extension **OpenSSL** (standard sur les hébergements cPanel / mutualisés). Vérifier dans le panneau de l'hébergeur ou en SSH : `php -v`.
+Le endpoint nécessite **PHP ≥ 7.3** avec l'extension **OpenSSL** (standard sur les hébergements cPanel / mutualisés). Vérifier dans le panneau de l'hébergeur ou en SSH : `php -v`. Pour un contrôle complet en une commande : `php deploy/preflight.php` (version PHP, OpenSSL, résolution DNS de `mail.techzen.ci`, ports 465/587, configuration locale — sans jamais afficher le mot de passe).
 
 ### Étape 2 — Fournir le mot de passe (au choix)
 
@@ -61,13 +65,13 @@ Le endpoint nécessite **PHP ≥ 7.3** avec l'extension **OpenSSL** (standard su
 
 ### Étape 4 — Tester
 
-1. En SSH : `php deploy/test-smtp.php` → doit afficher `OK : message envoyé`. Vérifier la réception dans `mysupport@techzen.ci` (et les indésirables).
+1. En SSH : `php deploy/preflight.php` → `Environnement pret`, puis `php deploy/test-smtp.php` → doit afficher `OK : message envoyé`. Vérifier la réception dans `mysupport@techzen.ci` (et les indésirables).
 2. Dans le navigateur : remplir `https://votre-domaine.ci/contact.html#devis`, envoyer, puis confirmer la réception.
 3. Si le message n'arrive pas : consulter les logs PHP de l'hébergement (`error_log` du script commence par `TECHZEN SMTP :`).
 
 ### Étape 5 — Sécuriser / finaliser
 
-- Supprimer `deploy/test-smtp.php` du serveur après le test.
+- Supprimer `deploy/preflight.php` et `deploy/test-smtp.php` du serveur après le test (idéalement ne jamais les téléverser).
 - Si le certificat du serveur de messagerie est auto-signé, le test échouera sur `verify_peer` : corriger le certificat côté hébergeur de préférence ; `smtp_verify_peer => false` n'est qu'un dernier recours.
 - Configurer **SPF, DKIM et DMARC** sur la zone DNS de `techzen.ci` pour éviter que les messages partent en indésirable (votre hébergeur fournit les enregistrements).
 - Vérifier que le port **465 sortant** n'est pas bloqué par l'hébergeur ; sinon utiliser `587` + `'smtp_secure' => 'tls'` (STARTTLS, déjà pris en charge).
@@ -75,9 +79,11 @@ Le endpoint nécessite **PHP ≥ 7.3** avec l'extension **OpenSSL** (standard su
 
 ---
 
-## 4. Si l'hébergement ne propose pas PHP
+## 4. Si l'hébergement ne propose pas PHP (ou si Netlify reste actif)
 
 Le formulaire continue de fonctionner en mode dégradation gracieuse (ouverture de la messagerie du visiteur). Pour un envoi automatique sans PHP, il faut remplacer `api/contact.php` par un endpoint équivalent dans une technologie disponible (Node.js, fonction serverless, service de formulaire tiers) en conservant le même contrat : `POST` JSON → réponse `{"ok": true}`. Dans ce cas, mettez à jour `data-endpoint` dans `scripts/pages.py` puis régénérez le site.
+
+**Le site définitif est hébergé hors Netlify** : si l'ancien site Netlify `monsitewebv1` publie encore le dépôt, il crée un doublon public. Déconnectez-le dans Netlify ou activez `netlify-noindex.toml.example` (voir `DEPLOIEMENT.md` étape 9).
 
 ---
 
@@ -91,4 +97,4 @@ Le formulaire continue de fonctionner en mode dégradation gracieuse (ouverture 
 | `Negociation TLS` / erreur de certificat | Certificat SSL du serveur de messagerie invalide ou auto-signé. |
 | `Reponse SMTP inattendue` après AUTH | Identifiant ou mot de passe incorrect (utiliser l'adresse complète `mysupport@techzen.ci`). |
 | Message envoyé mais reçu en indésirable | SPF / DKIM / DMARC à configurer sur le DNS. |
-| Erreur 500 sur `/api/` | `Options -Indexes` ou `Require all denied` non autorisés par l'hébergeur : retirer la ligne concernée de `api/.htaccess`, ou remplacer `Require all denied` par `Deny from all` sous Apache 2.2. |
+| Erreur 500 sur `/api/` (constaté en ligne sur TPEcloud/LiteSpeed) | `api/.htaccess` a été corrigé : plus de directive `Options` et protections conditionnelles `mod_authz_core` / `Deny from all`. **Retéléverser `api/.htaccess`**, puis vérifier que `/api/contact.php` répond en JSON 405. Si le 500 persiste, renommer temporairement le fichier pour confirmer l'origine. |

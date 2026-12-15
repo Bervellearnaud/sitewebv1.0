@@ -147,7 +147,7 @@ def keyword_report():
         "",
         "## 8. Prochaines actions recommandées",
         "",
-        "1. Remplacer le domaine provisoire : `python3 scripts/build.py --domain https://VOTRE-DOMAINE.ci`.",
+        "1. Domaine canonique confirme : `https://www.techzen.ci` (hebergement TPEcloud). Creer la propriete de domaine Search Console et verifier les redirections `http` -> `https` et `techzen.ci` -> `www.techzen.ci`.",
         "2. Créer la propriété de domaine dans Google Search Console et soumettre `sitemap.xml`.",
         "3. Optimiser la fiche **Google Business Profile** (catégorie, photos réelles, avis, zone de service).",
         "4. Publier un nouveau guide par mois sur une question client réelle, et ajouter des études de cas avec résultats vérifiables.",
@@ -236,8 +236,8 @@ def build(domain):
     print(f"✓ sitemap.xml : {len(public)} URLS publiques")
     print(f"✓ robots.txt, site.webmanifest, favicon.svg")
     print(f"✓ domaine utilise : {CONFIG['site_url']}")
-    if CONFIG["site_url"] == "https://www.techzen.ci":
-        print("  ⚠️  techzen.ci est confirme ; validez le choix www / sans www avec --domain")
+    if CONFIG["site_url"] != "https://www.techzen.ci":
+        print("  ⚠️  domaine different du canonique confirme (https://www.techzen.ci) : verifier les redirections")
 
 
 def main():

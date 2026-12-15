@@ -1,11 +1,33 @@
-# Empecher le listage du repertoire et l'acces direct aux fichiers sensibles.
-Options -Indexes
+# ==============================================================================
+# TECHZEN — protection du dossier api/
+#
+# Compatible Apache 2.2, Apache 2.4 et LiteSpeed (hebergements cPanel /
+# CloudLinux). IMPORTANT : aucune directive "Options" ici. Sur de nombreux
+# mutualises, "Options -Indexes" dans un .htaccess provoque une erreur 500
+# pour TOUT le dossier, endpoint du formulaire compris.
+#
+# Le listage des repertoires est desactive par defaut chez la plupart des
+# hebergeurs ; le fichier api/index.html fourni le neutralise aussi, sans PHP.
+# ==============================================================================
 
+# Le mot de passe de messagerie et les logs ne doivent jamais etre servis.
 <FilesMatch "^(config\.local\.php|.*\.log)$">
-  Require all denied
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
 </FilesMatch>
 
-# Refuser l'acces direct aux bibliotheques incluses (aucun effet en CLI).
-<FilesMatch "^(smtp-client\.php)$">
-  Require all denied
+# Bibliotheque incluse par contact.php : aucun interet a y acceder en direct.
+<FilesMatch "^smtp-client\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
 </FilesMatch>

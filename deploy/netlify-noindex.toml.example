@@ -1,0 +1,19 @@
+# ==============================================================================
+# OPTIONNEL — uniquement si le site Netlify `monsitewebv1` reste connecte au
+# depot alors que le vrai site est heberge ailleurs (hors Netlify).
+#
+# Un site Netlify encore en ligne publie une COPIE PUBLIQUE du meme contenu :
+# Google peut indexer le doublon a la place de votre domaine. Ce fichier ajoute
+# un en-tete noindex a toutes les URL servies par Netlify (site + apercus de PR).
+#
+# Utilisation : copier ce fichier en `netlify.toml` A LA RACINE du depot.
+# Si vous avez deconnecte / supprime le site Netlify : NE PAS AJOUTER ce fichier.
+#
+# Attention : ne jamais activer ce fichier si Netlify heberge le site definitif,
+# car il empecherait alors completement son indexation.
+# ==============================================================================
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

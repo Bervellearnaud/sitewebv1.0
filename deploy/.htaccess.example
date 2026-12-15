@@ -8,9 +8,9 @@
 # ==============================================================================
 
 # --- 1. HTTPS + choix de l'URL canonique ------------------------------------
-# Le site est genere avec https://www.techzen.ci comme domaine provisoire.
-# Remplacez par VOTRE domaine et gardez exactement le meme choix (www ou non-www)
-# dans scripts/build.py, sitemap.xml, robots.txt et les balises canonical.
+# Domaine canonique CONFIRME : https://www.techzen.ci (hebergement TPEcloud).
+# Gardez exactement ce choix partout : build.py, sitemap.xml, robots.txt,
+# balises canonical et redirection ci-dessous.
 RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
@@ -44,9 +44,15 @@ ErrorDocument 404 /404.html
 
 # --- 5b. Protegér la configuration SMTP locale ------------------------------
 # Le mot de passe de messagerie vit dans api/config.local.php (hors Git).
-# Ce fichier ne doit jamais etre lisible depuis un navigateur.
+# Compatibilite Apache 2.2 / 2.4 / LiteSpeed : pas de "Options" dans ce fichier.
 <FilesMatch "^(config\.local\.php|.*\.log)$">
-  Require all denied
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
 </FilesMatch>
 
 # --- 6. Ne pas exposer les outils de generation ------------------------------
