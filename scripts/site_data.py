@@ -13,8 +13,8 @@ CONFIG = {
     "brand": "TECHZEN",
     "baseline": "Agence digitale à Abidjan",
     "mission": "Digitaliser toutes les entreprises du pays",
-    # La capture des parametres mail confirme le domaine techzen.ci.
-    # >>> A CONFIRMER : choix final www / sans www, puis regenerer avec --domain <<<
+    # Domaine canonique confirme par le client : www.techzen.ci en HTTPS.
+    # Hebergement : TPEcloud (cPanel / CloudLinux / LiteSpeed, PHP disponible).
     "site_url": "https://www.techzen.ci",
     # Adresse de reception des demandes du formulaire (fournie par le client)
     "email": "mysupport@techzen.ci",

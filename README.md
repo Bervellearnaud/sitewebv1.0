@@ -78,10 +78,13 @@ Aucune installation, aucune clé API, aucun `npm install`.
 ├── deploy/                       Aide au déploiement (ne pas téléverser)
 │   ├── .htaccess.example         Apache : HTTPS, www, 404, cache, compression
 │   ├── README.md                 Connexion de la messagerie mysupport@techzen.ci
-│   └── test-smtp.php             Test CLI de la connexion SMTP
+│   ├── preflight.php             Pré-vérification PHP / OpenSSL / ports (CLI)
+│   ├── test-smtp.php              Test CLI de la connexion SMTP
+│   └── netlify-noindex.toml.example  Protection anti-doublon si Netlify reste actif
 ├── scripts/                      Générateur + contenu + contrôles (outils, pas à déployer)
 │   ├── content_seo.py            Plan de mots-clés, articles, zones, FAQ
 │   └── pages_seo.py              Rendu des nouvelles pages SEO
+├── DEPLOIEMENT.md                Procédure de mise en ligne (hébergement PHP hors Netlify)
 ├── SEO-MOTS-CLES.md              Plan de mots-clés et suivi (généré)
 └── SEO-GOOGLE-SEARCH-CONSOLE.md Guide complet de référencement
 ```
@@ -94,7 +97,7 @@ Le site contient volontairement des **valeurs provisoires**. Toutes sont central
 
 | Élément | Valeur actuelle | Action |
 | --- | --- | --- |
-| Nom de domaine | `https://www.techzen.ci` (domaine `techzen.ci` confirmé) | Confirmer le choix `www` / sans `www`, puis régénérer (voir ci-dessous) |
+| Nom de domaine | **`https://www.techzen.ci`** ✅ | Choix `www` confirmé par le client ; hébergement **TPEcloud** (cPanel / LiteSpeed / PHP). Ne plus modifier sans refaire canonical, sitemap et redirections |
 | E-mail | `mysupport@techzen.ci` ✅ | Adresse fournie : visible en haut de chaque page, dans le bandeau d'appel à l'action, le pied de page, la page contact, les mentions légales et le JSON-LD ; destinataire du formulaire |
 | Mot de passe messagerie | **absent, volontairement** | À saisir sur l'hébergement dans `api/config.local.php` ou en variable d'environnement — jamais dans Git ni dans le chat |
 | Téléphone | `+225 XX XX XX XX XX` | Remplacer `CONFIG["phone"]` **et** `phone_href` |
@@ -114,7 +117,7 @@ python3 scripts/build.py --domain https://www.votre-domaine.ci
 python3 scripts/check_site.py
 ```
 
-Cette commande régénère les 14 pages ainsi que les balises `canonical`, Open Graph, `sitemap.xml` et `robots.txt` avec le bon domaine. **Le choix `www` / sans `www` doit être identique partout** (hébergement, redirections, Search Console, sitemap).
+Cette commande régénère les 23 pages ainsi que les balises `canonical`, Open Graph, `sitemap.xml` et `robots.txt`. **Le domaine confirmé est `https://www.techzen.ci`** : il doit être identique partout (hébergement, redirections 301, Search Console, sitemap, `api/config.local.php`).
 
 ### Modifier un texte
 
@@ -132,7 +135,7 @@ Le formulaire valide les champs côté navigateur, puis envoie un `POST` JSON à
 - aucune base de données : les données ne sont pas stockées sur l'hébergement web ;
 - protections : champ piège anti-spam, limite de 20 s entre deux envois, nettoyage des en-têtes, taille maximale, réponses JSON sans détail technique.
 
-👉 **Procédure complète (mot de passe, test, SPF/DKIM/DMARC, dépannage) : `deploy/README.md`.**
+👉 **Procédure SMTP (mot de passe, test, SPF/DKIM/DMARC, dépannage) : `deploy/README.md`. Procédure complète de mise en ligne : `DEPLOIEMENT.md`.**
 
 Si l'endpoint n'est pas disponible (aperçu statique sans PHP, maintenance), le formulaire **bascule automatiquement** sur l'ouverture d'un e-mail pré-rempli vers `mysupport@techzen.ci` : aucun faux message « envoyé » n'est affiché.
 
@@ -142,13 +145,17 @@ Si l'endpoint n'est pas disponible (aperçu statique sans PHP, maintenance), le 
 
 ## 6. Déployer chez votre hébergeur
 
+> ✅ **Site en ligne** : `https://www.techzen.ci` chez **TPEcloud** (hors Netlify). Consultez [`DEPLOIEMENT.md`](DEPLOIEMENT.md) pour le constat de mise en ligne et les étapes restantes.
+>
+> 📘 **Le site est hébergé hors Netlify, sur un hébergement avec PHP.** La procédure détaillée, les contrôles et la fiche de validation sont dans **[`DEPLOIEMENT.md`](DEPLOIEMENT.md)**. `api/contact.php` y est exécuté : le formulaire envoie réellement les messages, contrairement à un hébergement statique. Pensez aussi à déconnecter le site Netlify résiduel (étape 9 du guide).
+
 1. Activer le **certificat SSL / HTTPS** (souvent gratuit, Let's Encrypt, dans cPanel).
 2. Choisir une seule URL canonique et rediriger les autres en **301** (http → https, non-www → www, `/index.html` → `/`).
-3. Téléverser à la racine (public_html / www) **uniquement** : les `.html`, `assets/`, `services/`, `api/`, `sitemap.xml`, `robots.txt`, `site.webmanifest`, `404.html`. Ne pas téléverser `scripts/`, `deploy/`, `README.md` ni les documents de travail.
+3. Téléverser à la racine (public_html / www) **uniquement** : les `.html`, `assets/`, `services/`, `ressources/`, `api/`, `sitemap.xml`, `robots.txt`, `site.webmanifest`, `404.html`. Ne pas téléverser `scripts/`, `deploy/`, `README.md`, `DEPLOIEMENT.md` ni les documents de travail.
 4. Adapter puis copier `deploy/.htaccess.example` en `.htaccess` si l'hébergement est Apache (sinon transposer les règles en Nginx).
 5. Vérifier dans un navigateur : `https://votre-domaine.ci/robots.txt`, `/sitemap.xml`, une page de service, une URL inexistante (doit afficher la page 404), et le cadenas HTTPS.
-6. Créer `api/config.local.php` avec le mot de passe SMTP, lancer `php deploy/test-smtp.php` en SSH, puis envoyer une vraie demande depuis `/contact.html#devis` et vérifier la réception dans `mysupport@techzen.ci` (détails dans `deploy/README.md`).
-7. Passer la **checklist de mise en ligne** en fin de `SEO-GOOGLE-SEARCH-CONSOLE.md`, puis créer la propriété Search Console et soumettre le sitemap.
+6. Lancer `php deploy/preflight.php` en SSH (environnement + ports), créer `api/config.local.php` avec le mot de passe SMTP, lancer `php deploy/test-smtp.php`, puis envoyer une vraie demande depuis `/contact.html#devis` et vérifier la réception dans `mysupport@techzen.ci` ; supprimer ensuite les scripts de test du serveur (détails dans `deploy/README.md`).
+7. Passer la **checklist de mise en ligne** de `DEPLOIEMENT.md` (étape 7) et celle de `SEO-GOOGLE-SEARCH-CONSOLE.md`, puis créer la propriété Search Console et soumettre le sitemap.
 
 > 🔐 Ne communiquez jamais vos identifiants d'hébergement, DNS ou Google dans une conversation. Saisissez-les vous-même dans les interfaces officielles ; je peux vous guider étape par étape.
 
@@ -189,6 +196,6 @@ python3 -m http.server 3000 --bind 0.0.0.0                         # aperçu loc
 - Le formulaire nécessite **PHP ≥ 7.3 + OpenSSL** et le mot de passe SMTP saisi sur l'hébergement ; sinon il bascule sur l'ouverture de la messagerie du visiteur.
 - Mentions légales : la durée de conservation des courriels reste à préciser par l'agence.
 - Aucun chiffre, client, avis ou tarif inventé : ces éléments doivent venir de vous.
-- Le choix `www` / sans `www`, le téléphone, l'adresse et les horaires restent des **placeholders** : ne publiez pas tant qu'ils ne sont pas remplacés. L'e-mail `mysupport@techzen.ci` est confirmé.
+- Le domaine `https://www.techzen.ci` et l'e-mail `mysupport@techzen.ci` sont confirmés. Le **téléphone, l'adresse, les horaires et la raison sociale** restent des placeholders : ne publiez pas de coordonnées fictives.
 - Le contenu rédactionnel (notamment les 6 guides) est une proposition : faites-le relire par l'agence pour coller à votre vocabulaire, à vos tarifs et à vos engagements commerciaux.
 - La liste des mots-clés est désormais celle fournie par le client ; pour changer une priorité, modifiez `USER_KEYWORDS` / `KEYWORD_TARGETS` dans `scripts/content_seo.py` puis relancez `python3 scripts/build.py`.

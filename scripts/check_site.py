@@ -174,6 +174,15 @@ def main():
     if zones.exists() and norm(PRIMARY_CITY) not in norm(zones.read_text(encoding="utf-8")):
         errors.append(f"zones-intervention.html : ville prioritaire {PRIMARY_CITY} absente")
 
+    # Gardes-fous pour l'hebergement mutualise (TPEcloud / LiteSpeed).
+    api_htaccess = ROOT / "api" / ".htaccess"
+    if not api_htaccess.exists():
+        errors.append("api/.htaccess : fichier absent")
+    elif re.search(r"^\s*Options\b", api_htaccess.read_text(encoding="utf-8"), re.M | re.I):
+        errors.append("api/.htaccess : directive 'Options' interdite sur un mutualise LiteSpeed (erreur 500 sur /api/)")
+    if not (ROOT / "api" / "index.html").exists():
+        errors.append("api/index.html : absent (empeche le listage du repertoire sans directive Options)")
+
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
     for loc in locs:

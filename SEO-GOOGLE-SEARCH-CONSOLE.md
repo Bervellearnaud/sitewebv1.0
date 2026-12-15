@@ -45,7 +45,7 @@ Pour une agence locale, **le levier le plus rapide est souvent le pack local (Go
 | Script de contrôle | `scripts/check_site.py` | Détecte liens morts, métadonnées dupliquées, incohérences de sitemap |
 | Exemple de configuration serveur | `deploy/.htaccess.example` | HTTPS, redirection canonique, compression, cache |
 
-⚠️ **Le site contient des coordonnées et un domaine provisoires.** Corrigez-les avant toute soumission (voir `README.md`, section 4). Des données fausses dans le JSON-LD, sur le site et sur la fiche Google nuiraient à la cohérence locale.
+✅ **Domaine canonique confirmé : `https://www.techzen.ci`** (TPEcloud). ⚠️ Les **coordonnées** (téléphone, adresse, raison sociale, horaires) restent provisoires : corrigez-les avant de soumettre le site et de créer la fiche Google (voir `README.md`, section 4). Des données fausses dans le JSON-LD nuiraient à la cohérence locale.
 
 ---
 
@@ -261,7 +261,7 @@ Rappel utile : Google indique qu'il faut généralement quelques semaines pour j
 
 ## 10. Ce qu'il me faut de votre part pour la suite
 
-1. **Le nom de domaine exact** et le choix `www` / sans `www` (je régénère tout avec `--domain`).
+1. ✅ **Domaine reçu : `https://www.techzen.ci`** (`www` retenu, hébergement TPEcloud). Reste à confirmer que `http` et `techzen.ci` redirigent bien en 301 vers cette URL.
 2. **Les vraies coordonnées** : e-mail, téléphone, adresse complète, horaires, raison sociale, numéro d'immatriculation, nom de l'hébergeur.
 3. **Votre logo** (SVG de préférence), photos des locaux/équipe/interventions, charte si elle existe.
 4. **Vos références** : 2–3 réalisations avec l'accord du client, et les avis que vous pouvez publier.
@@ -277,13 +277,17 @@ Rappel utile : Google indique qu'il faut généralement quelques semaines pour j
 
 ## 11. Checklist « jour de la mise en ligne »
 
-- [ ] `python3 scripts/build.py --domain https://VOTRE-DOMAINE.ci`
+> 📘 Procédure opérationnelle complète (hébergement PHP hors Netlify) : **[`DEPLOIEMENT.md`](DEPLOIEMENT.md)**.
+
+- [ ] `python3 scripts/build.py --domain https://www.techzen.ci` (domaine confirmé)
 - [ ] `python3 scripts/check_site.py` → aucune erreur
 - [ ] Coordonnées, mentions légales et formulaire remplacés / validés
 - [ ] HTTPS + redirection 301 unique + `.htaccess` adapté
 - [ ] Fichiers publics téléversés (dont `api/`), `scripts/` et `deploy/` absents du serveur
-- [ ] `api/config.local.php` créé avec le mot de passe SMTP, `php deploy/test-smtp.php` validé, e-mail de test reçu dans `mysupport@techzen.ci`
-- [ ] `/robots.txt`, `/sitemap.xml`, une page de service et une 404 testés en direct
+- [ ] `php deploy/preflight.php` validé (PHP ≥ 7.3, OpenSSL, port 465), `api/config.local.php` créé avec le mot de passe SMTP, `php deploy/test-smtp.php` validé, e-mail de test reçu dans `mysupport@techzen.ci`
+- [ ] `/robots.txt`, `/sitemap.xml`, une page de service, un guide et une 404 testés en direct
+- [ ] Ancien site Netlify déconnecté ou `noindex` activé (éviter le contenu dupliqué)
+- [ ] SPF / DKIM / DMARC publiés sur la zone DNS
 - [ ] Propriété **Domaine** Search Console vérifiée par DNS TXT
 - [ ] `sitemap.xml` soumis → statut « Réussi », 22 URL découvertes
 - [ ] Indexation demandée sur 5–6 pages clés
