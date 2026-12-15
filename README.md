@@ -3,9 +3,13 @@
 Site statique de l'agence digitale ivoirienne **TECHZEN** (Abidjan) : HTML, CSS et JavaScript natifs, sans framework, sans dépendance externe, sans cookie ni traceur tiers.
 
 > Objectif de l'agence : *digitaliser toutes les entreprises du pays*.
-> 8 services, 14 pages HTML, dont une page dédiée à chaque prestation pour le référencement local.
+> 8 services, 23 pages HTML, dont une page dédiée à chaque prestation pour le référencement local.
 >
 > **v2** : menu déroulant « Services » dans la barre de navigation (8 prestations regroupées par catégorie), adresse `mysupport@techzen.ci` affichée en haut de chaque page et formulaire de devis connecté via SMTP.
+>
+> **v3 (référencement)** : 23 pages dont 6 guides de fond, une page de zones d'intervention (51 villes), une FAQ complète, un plan de mots-clés (`SEO-MOTS-CLES.md`) et un audit SEO automatisé.
+>
+> **v3b** : plan recadré sur les **11 mots-clés fournis par le client** et sur « toutes les villes de Côte d'Ivoire, principalement Abidjan ». Voir `scripts/content_seo.py`.
 
 ---
 
@@ -18,6 +22,7 @@ Site statique de l'agence digitale ivoirienne **TECHZEN** (Abidjan) : HTML, CSS 
 | 3. Design | Identité sobre bleu nuit / orange, composants responsive, navigation mobile accessible, animations légères respectant `prefers-reduced-motion` | Mobile-first : l'essentiel du trafic en Côte d'Ivoire vient du téléphone |
 | 4. Intégration | HTML sémantique, un seul `<h1>` par page, titres hiérarchisés, attributs `alt`/ARIA, CSS et JS locaux | Accessibilité, lisibilité pour les robots, performance |
 | 5. SEO technique | `title`/`description` uniques, canonical, Open Graph, données structurées JSON-LD, `sitemap.xml`, `robots.txt`, `404.html` en `noindex`, favicons, image OG 1200×630 | Faciliter l'exploration, l'indexation et la compréhension du site |
+| 5b. SEO éditorial | 11 termes client + 40 requêtes cartographiées, 6 guides de fond, 51 villes couvertes, page zones, FAQ complète, maillage interne, titres/H1 alignés | Répondre aux requêtes réelles des entreprises ivoiriennes |
 | 6. Qualité | Script `scripts/check_site.py` : liens morts, doublons de métadonnées, H1, canonical, cohérence du sitemap | Éviter les erreurs bêtes le jour de la mise en ligne |
 | 7. Documentation | Ce README + `SEO-GOOGLE-SEARCH-CONSOLE.md` (procédure Search Console, Google Business Profile, stratégie de mots-clés, calendrier) | Vous rendre autonome sur le référencement, domaine et hébergement déjà achetés |
 
@@ -53,6 +58,10 @@ Aucune installation, aucune clé API, aucun `npm install`.
 │   └── analyse-de-donnees.html
 ├── a-propos.html                 Mission, méthode, engagements
 ├── contact.html                  Coordonnées + formulaire de devis
+├── zones-intervention.html      Page locale : Abidjan, communes, autres villes
+├── faq.html                      Toutes les questions fréquentes (FAQPage)
+├── ressources.html               Hub des guides pratiques
+├── ressources/                   5 articles de fond (une requête = une page)
 ├── mentions-legales.html         Modèle à compléter / faire valider
 ├── 404.html                      Page d'erreur (noindex)
 ├── assets/css/styles.css         Toute la mise en page
@@ -71,6 +80,9 @@ Aucune installation, aucune clé API, aucun `npm install`.
 │   ├── README.md                 Connexion de la messagerie mysupport@techzen.ci
 │   └── test-smtp.php             Test CLI de la connexion SMTP
 ├── scripts/                      Générateur + contenu + contrôles (outils, pas à déployer)
+│   ├── content_seo.py            Plan de mots-clés, articles, zones, FAQ
+│   └── pages_seo.py              Rendu des nouvelles pages SEO
+├── SEO-MOTS-CLES.md              Plan de mots-clés et suivi (généré)
 └── SEO-GOOGLE-SEARCH-CONSOLE.md Guide complet de référencement
 ```
 
@@ -144,15 +156,19 @@ Si l'endpoint n'est pas disponible (aperçu statique sans PHP, maintenance), le 
 
 ## 7. Ce qui est déjà fait côté SEO
 
-- 13 pages indexables, 1 page par service → ciblage de la longue traîne locale (« installation caméra de surveillance Abidjan », etc.).
+- 22 pages indexables, 1 page par service → ciblage de la longue traîne locale (« installation caméra de surveillance Abidjan », etc.).
+- **11 mots-clés validés par le client** (`site internet`, `application`, `reseaux`, `data`, `base de données`, `boutique en ligne`, `caméra`, `vidéo surveillance`, `logiciel`, `serveur`, `référencement`) : chacun est présent dans le `<title>` et le `<h1>` de sa page cible, vérifié automatiquement.
+- **Toutes les villes de Côte d'Ivoire, Abidjan en priorité** : une seule page `zones-intervention.html` avec 51 villes regroupées par secteur, sans pages dupliquées par ville.
+- Plan de mots-clés généré dans **`SEO-MOTS-CLES.md`** : requête, page cible, intention, priorité, grille de suivi mensuel.
+- 6 guides de fond (`ressources/`) — dont `base-de-donnees-entreprise-abidjan.html` créé pour le terme « base de données » — + page `zones-intervention.html` + `faq.html` : une seule page locale forte plutôt que des pages dupliquées par quartier.
 - Métadonnées uniques, canonical, Open Graph/Twitter, image de partage 1200×630.
-- Données structurées : `ProfessionalService`, `WebSite`, `Service`, `FAQPage`, `BreadcrumbList`, `ContactPage`.
+- Données structurées : `ProfessionalService` + `hasOfferCatalog`, `WebSite`, `Service`, `BlogPosting`, `FAQPage`, `BreadcrumbList`, `ContactPage`, `CollectionPage`.
 - `sitemap.xml` + `robots.txt` + `404.html` en `noindex`.
 - Maillage interne : cartes de services, pages liées, fil d'Ariane, pied de page.
 - Performance : zéro bibliothèque externe, polices système, icônes SVG inline, CSS/JS minifiables, images optimisées.
 - Accessibilité : lien d'évitement, focus visible, `aria-expanded`, `prefers-reduced-motion`, contrastes.
 
-👉 La suite (Search Console, fiche Google Business Profile, contenus, délais réalistes) est détaillée dans **`SEO-GOOGLE-SEARCH-CONSOLE.md`**.
+👉 La suite (Search Console, fiche Google Business Profile, contenus, délais réalistes) est détaillée dans **`SEO-GOOGLE-SEARCH-CONSOLE.md`**, et le ciblage mot-clé dans **`SEO-MOTS-CLES.md`**.
 
 ---
 
@@ -174,4 +190,5 @@ python3 -m http.server 3000 --bind 0.0.0.0                         # aperçu loc
 - Mentions légales : la durée de conservation des courriels reste à préciser par l'agence.
 - Aucun chiffre, client, avis ou tarif inventé : ces éléments doivent venir de vous.
 - Le choix `www` / sans `www`, le téléphone, l'adresse et les horaires restent des **placeholders** : ne publiez pas tant qu'ils ne sont pas remplacés. L'e-mail `mysupport@techzen.ci` est confirmé.
-- Le contenu rédactionnel est une proposition : faites-le relire par l'agence pour coller à votre vocabulaire et à vos engagements commerciaux.
+- Le contenu rédactionnel (notamment les 6 guides) est une proposition : faites-le relire par l'agence pour coller à votre vocabulaire, à vos tarifs et à vos engagements commerciaux.
+- La liste des mots-clés est désormais celle fournie par le client ; pour changer une priorité, modifiez `USER_KEYWORDS` / `KEYWORD_TARGETS` dans `scripts/content_seo.py` puis relancez `python3 scripts/build.py`.

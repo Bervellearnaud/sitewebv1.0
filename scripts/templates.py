@@ -32,6 +32,7 @@ ICONS = {
     "lock": '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     "doc": '<path d="M6 2.5h8l4 4V21H6a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z"/><path d="M14 2.5v4h4M8 12h8M8 16h8"/>',
     "plus": '<path d="M12 5v14M5 12h14"/>',
+    "search": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
 }
 
 
@@ -58,11 +59,17 @@ def jsonld_script(data):
     return f'<script type="application/ld+json">\n{payload}\n</script>'
 
 
-def head(root, path, title, description, jsonld=None, noindex=False, og_type="website"):
+def head(root, path, title, description, jsonld=None, noindex=False, og_type="website", published=None):
     """Balises <head> completes : SEO, partage social, donnees structurees."""
     canonical = absolute(path)
     robots = "noindex,follow" if noindex else "index,follow,max-image-preview:large"
     ld = "\n".join(jsonld_script(item) for item in (jsonld or []))
+    article_meta = ""
+    if published:
+        article_meta = (
+            f'<meta property="article:published_time" content="{e(published)}">\n'
+            f'<meta property="article:modified_time" content="{e(published)}">\n'
+        )
     return f"""<!doctype html>
 <html lang="{CONFIG['lang']}">
 <head>
@@ -86,7 +93,7 @@ def head(root, path, title, description, jsonld=None, noindex=False, og_type="we
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(description)}">
 <meta name="twitter:image" content="{absolute('assets/img/og-image.png')}">
-<meta name="theme-color" content="#0b1220">
+{article_meta}<meta name="theme-color" content="#0b1220">
 <link rel="icon" href="{asset('img/favicon.svg', root)}" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{asset('img/apple-touch-icon.png', root)}">
 <link rel="manifest" href="{root}site.webmanifest">
@@ -140,6 +147,7 @@ def header(root, active=""):
     links = [
         ("Accueil", f"{root}index.html", "home"),
         ("Services", f"{root}services.html", "services"),
+        ("Ressources", f"{root}ressources.html", "resources"),
         ("À propos", f"{root}a-propos.html", "about"),
         ("Contact", f"{root}contact.html", "contact"),
     ]
@@ -201,6 +209,9 @@ def footer(root):
         <ul class="footer__list">
           <li><a href="{root}index.html">Accueil</a></li>
           <li><a href="{root}services.html">Tous les services</a></li>
+          <li><a href="{root}ressources.html">Ressources &amp; guides</a></li>
+          <li><a href="{root}zones-intervention.html">Zones d'intervention</a></li>
+          <li><a href="{root}faq.html">Questions fréquentes</a></li>
           <li><a href="{root}a-propos.html">À propos</a></li>
           <li><a href="{root}contact.html">Contact &amp; devis</a></li>
           <li><a href="{root}mentions-legales.html">Mentions légales</a></li>
@@ -226,11 +237,11 @@ def footer(root):
 </footer>"""
 
 
-def page(root, path, title, description, body, active="", jsonld=None, noindex=False, body_class=""):
+def page(root, path, title, description, body, active="", jsonld=None, noindex=False, body_class="", published=None, og_type="website"):
     """Assemble une page HTML complete."""
     cls = f' class="{body_class}"' if body_class else ""
     return (
-        head(root, path, title, description, jsonld=jsonld, noindex=noindex)
+        head(root, path, title, description, jsonld=jsonld, noindex=noindex, og_type=og_type, published=published)
         + f"<body{cls}>\n"
         + header(root, active)
         + f'<main id="contenu">\n{body}\n</main>\n'
@@ -275,6 +286,16 @@ def service_card(service, root, extra_class=""):
   <h3>{e(service['short'])}</h3>
   <p>{e(service['lead'])}</p>
   <span class="service-card__link">Découvrir la prestation {icon('arrow')}</span>
+</a>"""
+
+
+def article_card(article, root, extra_class=""):
+    """Carte d'article avec ancre descriptive (maillage interne)."""
+    return f"""<a class="article-card {extra_class}" href="{root}ressources/{article['slug']}.html">
+  <span class="article-card__meta">{e(article['category'])} · {e(article['read_time'])} de lecture</span>
+  <h3>{e(article['h1'])}</h3>
+  <p>{e(article['lead'])}</p>
+  <span class="article-card__link">Lire le guide {icon('arrow')}</span>
 </a>"""
 
 
