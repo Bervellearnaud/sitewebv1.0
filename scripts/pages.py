@@ -5,8 +5,9 @@ from html import escape as e
 
 from site_data import CONFIG, SERVICES, CATEGORIES, PILLARS, PROCESS, HOME_FAQ, ABOUT_VALUES
 from templates import (
-    icon, absolute, cta_band, breadcrumb, service_card, faq_block, page_hero,
+    icon, absolute, cta_band, breadcrumb, service_card, article_card, faq_block, page_hero,
 )
+from content_seo import ARTICLES, KEYWORD_TARGETS, USER_KEYWORDS, PRIMARY_CITY
 
 
 # ---------------------------------------------------------------------------
@@ -32,6 +33,21 @@ def org_schema():
         },
         "areaServed": {"@type": "Country", "name": "Côte d'Ivoire"},
         "knowsAbout": [s["short"] for s in SERVICES],
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Prestations TECHZEN",
+            "itemListElement": [
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": s["short"],
+                        "url": absolute(f"services/{s['slug']}.html"),
+                    },
+                }
+                for s in SERVICES
+            ],
+        },
         "slogan": CONFIG["mission"],
     }
 
@@ -123,6 +139,7 @@ def home(root=""):
     )
 
     cards = "".join(service_card(s, root) for s in SERVICES)
+    guides = "".join(article_card(a, root) for a in ARTICLES[:3])
 
     pillars_html = "".join(
         f"""<article class="pillar">
@@ -144,7 +161,7 @@ def home(root=""):
   <div class="container hero__inner">
     <div class="hero__content">
       <p class="eyebrow eyebrow--light">{icon('spark')} {e(CONFIG['baseline'])} · Côte d'Ivoire</p>
-      <h1>Nous digitalisons les entreprises de Côte d'Ivoire</h1>
+      <h1>Agence digitale à Abidjan : nous digitalisons les entreprises de Côte d'Ivoire</h1>
       <p class="hero__lead">Sites web, applications, e-commerce, réseaux, vidéosurveillance, serveurs, référencement et analyse de données : <strong>une seule équipe à Abidjan</strong> pour construire, connecter et faire grandir votre activité.</p>
       <div class="hero__actions">
         <a class="btn btn--primary" href="{root}contact.html#devis">Demander un devis {icon('arrow')}</a>
@@ -210,6 +227,20 @@ def home(root=""):
   </div>
 </section>
 
+<section class="section" aria-labelledby="guides-title">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">{icon('doc')} Ressources</p>
+        <h2 id="guides-title">Des guides pour décider en connaissance de cause</h2>
+      </div>
+      <p class="section__intro">Budget, choix d'un prestataire, paiements en ligne, visibilité locale : nos réponses concrètes aux questions que se posent les entreprises ivoiriennes.</p>
+    </div>
+    <div class="article-grid">{guides}</div>
+    <p class="section__more"><a href="{root}ressources.html">Voir tous les guides pratiques {icon('arrow')}</a></p>
+  </div>
+</section>
+
 <section class="section section--soft" id="faq" aria-labelledby="faq-title">
   <div class="container faq-layout">
     <div class="faq-layout__intro">
@@ -248,8 +279,26 @@ def services_hub(root=""):
     ]
     cards = "".join(service_card(s, root, "service-card--filterable") for s in SERVICES)
     crumbs = [("Accueil", "index.html"), ("Services", None)]
+    keyword_labels = {
+        "site internet": "Un site clair, rapide et visible sur Google.",
+        "application": "Un outil métier adapté à vos processus.",
+        "reseaux": "Câblage, Wi-Fi et sécurité de votre infrastructure.",
+        "data": "Des indicateurs fiables pour décider plus vite.",
+        "base de données": "Concevoir, sauvegarder et sécuriser vos données.",
+        "boutique en ligne": "Vendre avec un catalogue et un tunnel simple.",
+        "caméra": "Choisir et positionner le bon matériel.",
+        "vidéo surveillance": "Des images exploitables et un accès sécurisé.",
+        "logiciel": "Installer et paramétrer vos outils métier.",
+        "serveur": "Héberger, sauvegarder et superviser.",
+        "référencement": "Être trouvé sur les requêtes locales utiles.",
+    }
+    keyword_links = "".join(
+        f'<a class="keyword-chip" href="{root}{KEYWORD_TARGETS[kw]}"><strong>{e(kw)}</strong>'
+        f'<span>{e(keyword_labels[kw])}</span>{icon("arrow")}</a>'
+        for kw in USER_KEYWORDS
+    )
     body = f"""{breadcrumb(root, crumbs)}
-{page_hero("Nos services", "Huit expertises pour un projet digital complet", "Choisissez une prestation pour découvrir le détail des livrables, notre façon de travailler et les réponses aux questions les plus fréquentes.")}
+{page_hero("Nos services", "Nos services digitaux à Abidjan : huit expertises pour votre entreprise", "Choisissez une prestation pour découvrir le détail des livrables, notre façon de travailler et les réponses aux questions les plus fréquentes.")}
 <section class="section" aria-labelledby="list-title">
   <div class="container">
     <h2 class="sr-only" id="list-title">Liste des services</h2>
@@ -274,13 +323,27 @@ def services_hub(root=""):
     </ul>
   </div>
 </section>
+<section class="section" aria-labelledby="keywords-title">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">{icon('search')} Vos mots-clés</p>
+        <h2 id="keywords-title">Ce que vous cherchez, et la page qui y répond</h2>
+      </div>
+      <p class="section__intro">Site internet, application, réseaux, data, base de données, boutique en ligne, caméra, vidéo surveillance, logiciel, serveur, référencement : un terme, une page dédiée, à {e(PRIMARY_CITY)} et dans toutes les villes de Côte d'Ivoire.</p>
+    </div>
+    <div class="keyword-grid">{keyword_links}</div>
+    <p class="section__more"><a href="{root}zones-intervention.html">Voir toutes nos villes d'intervention {icon('arrow')}</a></p>
+  </div>
+</section>
+
 {cta_band(root, "Un besoin qui touche à plusieurs métiers ?", "Décrivez-nous votre contexte : nous vous proposons un plan d'action et un devis par étapes.")}"""
     return {
         "path": "services.html",
         "file": "services.html",
         "root": root,
-        "title": "Nos services — Agence digitale TECHZEN à Abidjan",
-        "description": "Les 8 services de TECHZEN à Abidjan : site web, application web, e-commerce, réseau, vidéosurveillance, serveurs, référencement et analyse de données.",
+        "title": "Nos 8 services digitaux à Abidjan | TECHZEN",
+        "description": "Les 8 services digitaux de TECHZEN à Abidjan : site web, application web, e-commerce, réseau, vidéosurveillance, serveurs, référencement et données.",
         "body": body,
         "jsonld": [breadcrumb_schema(root, [("Accueil", ""), ("Services", "services.html")])],
         "active": "services",
@@ -310,6 +373,23 @@ def service_detail(service, root="../"):
     others = [s for s in SERVICES if s not in same and s["slug"] != slug]
     related = (same + others)[:2]
     related_html = "".join(service_card(s, root) for s in related)
+    related_guides = [a for a in ARTICLES if slug in a["related_services"]][:2]
+    guides_block = ""
+    if related_guides:
+        guides_block = f"""<section class="section section--soft" aria-labelledby="guides-title">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">{icon('doc')} Pour aller plus loin</p>
+        <h2 id="guides-title">Nos guides sur le sujet</h2>
+      </div>
+      <p class="section__intro">Des réponses concrètes aux questions que nous recevons le plus souvent avant un projet.</p>
+    </div>
+    <div class="article-grid">{''.join(article_card(a, root) for a in related_guides)}</div>
+  </div>
+</section>
+
+"""
 
     actions = (
         f'<div class="page-hero__actions">'
@@ -388,7 +468,7 @@ def service_detail(service, root="../"):
   </div>
 </section>
 
-{cta_band(root, "Besoin de cette prestation ?", "Décrivez-nous votre contexte et vos objectifs : nous vous répondons avec une proposition claire et un devis détaillé.")}"""
+{guides_block}{cta_band(root, "Besoin de cette prestation ?", "Décrivez-nous votre contexte et vos objectifs : nous vous répondons avec une proposition claire et un devis détaillé.")}"""
 
     return {
         "path": path,
@@ -469,7 +549,7 @@ def about(root=""):
         "path": "a-propos.html",
         "file": "a-propos.html",
         "root": root,
-        "title": "À propos de TECHZEN — Agence digitale à Abidjan",
+        "title": "À propos — Agence digitale ivoirienne à Abidjan | TECHZEN",
         "description": "Découvrez TECHZEN, agence digitale ivoirienne basée à Abidjan : notre objectif, notre méthode, nos engagements et notre zone d'intervention en Côte d'Ivoire.",
         "body": body,
         "jsonld": [breadcrumb_schema(root, [("Accueil", ""), ("À propos", "a-propos.html")])],
@@ -487,7 +567,7 @@ def contact(root=""):
     zones = ["Plateau", "Cocody", "Yopougon", "Marcory", "Treichville", "Adjamé", "Port-Bouët", "Bingerville"]
     zone_html = "".join(f"<li>{e(z)}</li>" for z in zones)
     body = f"""{breadcrumb(root, crumbs)}
-{page_hero("Contact & devis", "Parlons de votre projet digital", "Racontez-nous votre besoin, même s'il n'est encore qu'une idée. Nous vous répondons avec des questions, une proposition et un devis détaillé.")}
+{page_hero("Contact & devis", "Devis site web à Abidjan : parlons de votre projet digital", "Racontez-nous votre besoin, même s'il n'est encore qu'une idée. Nous vous répondons avec des questions, une proposition et un devis détaillé.")}
 <section class="section" id="devis" aria-labelledby="contact-title">
   <div class="container contact-grid">
     <div class="contact-info">
@@ -576,7 +656,7 @@ def contact(root=""):
         "path": "contact.html",
         "file": "contact.html",
         "root": root,
-        "title": "Contact & devis — Agence digitale TECHZEN à Abidjan",
+        "title": "Devis site web à Abidjan | Contact TECHZEN",
         "description": "Contactez TECHZEN à Abidjan pour un devis : site web, application, e-commerce, réseau, vidéosurveillance, serveurs, référencement ou analyse de données.",
         "body": body,
         "jsonld": [

@@ -20,7 +20,7 @@ Pourquoi c'est impossible à promettre :
 
 | Horizon | Objectif mesurable |
 | --- | --- |
-| S1–S4 | 13/13 pages indexées ; requête de marque « TECHZEN », « TECHZEN Abidjan » en 1re position ; fiche Google Business Profile visible |
+| S1–S4 | 22/22 pages indexées ; requête de marque « TECHZEN », « TECHZEN Abidjan » en 1re position ; fiche Google Business Profile visible |
 | M1–M3 | Premières impressions puis premiers clics sur des requêtes longues et locales ; 5 à 10 avis clients réels ; 4 à 6 contenus publiés |
 | M3–M6 | Top 10 puis top 3 sur 5 à 8 requêtes longue traîne (« installation caméra de surveillance Abidjan », etc.) ; demandes de devis entrantes |
 | M6–M12 | Consolidation du top 3 local, présence dans le « pack local » Google Maps, progression sur des requêtes plus concurrentielles |
@@ -33,10 +33,10 @@ Pour une agence locale, **le levier le plus rapide est souvent le pack local (Go
 
 | Élément | Où | Intérêt |
 | --- | --- | --- |
-| 13 pages indexables + 1 page 404 en `noindex` | racine + `services/` | Une page par intention de recherche locale |
+| 22 pages indexables + 1 page 404 en `noindex` | racine + `services/` + `ressources/` | Une page par intention de recherche locale |
 | `title` et `description` uniques, un seul `<h1>`, hiérarchie de titres | toutes les pages | Compréhension du sujet, taux de clic dans les résultats |
 | Balises `canonical`, `robots`, Open Graph / Twitter, image 1200×630 | `<head>` de chaque page | Évite les doublons, améliore le partage social |
-| `sitemap.xml` (13 URL) + `robots.txt` | racine | Découverte et exploration |
+| `sitemap.xml` (22 URL) + `robots.txt` | racine | Découverte et exploration |
 | Données structurées `ProfessionalService`, `WebSite`, `Service`, `FAQPage`, `BreadcrumbList`, `ContactPage` | JSON-LD | Aide Google à comprendre l'activité, la zone desservie et les prestations |
 | Maillage interne | cartes, pages liées, fil d'Ariane, pied de page | Diffusion de la popularité interne, découverte des pages |
 | HTML sémantique, accessibilité, mobile-first | `styles.css`, `main.js` | Expérience utilisateur, notamment sur téléphone |
@@ -83,7 +83,7 @@ Un sitemap aide à la découverte ; ce n'est **pas** un facteur de classement.
 ### 2.4 Accélérer l'indexation des pages importantes
 
 1. Barre **Inspecter une URL** → coller l'URL de l'accueil → **Demander une indexation**. Répéter pour `services.html`, `contact.html` et les 3–4 pages de service prioritaires.
-2. Le quota de demandes manuelles est limité : inutile de soumettre les 13 pages une par une, Google découvrira les autres par les liens internes et le sitemap.
+2. Le quota de demandes manuelles est limité : inutile de soumettre les 22 pages une par une, Google découvrira les autres par les liens internes et le sitemap.
 3. Après quelques jours, tester dans Google : `site:votre-domaine.ci`. Si rien n'apparaît, consulter le rapport **Pages** pour comprendre l'exclusion (noindex, redirection, 404, doublon canonique, erreur serveur).
 
 ### 2.5 Relier les autres outils
@@ -128,6 +128,26 @@ Google résume le classement local en trois facteurs — pertinence, distance, n
 
 ## 4. Mots-clés : viser la longue traîne locale
 
+> 📌 **Plan complet et suivi mensuel : `SEO-MOTS-CLES.md`** (généré depuis `scripts/content_seo.py`). Il reprend les **11 mots-clés validés par le client**, les décline en 40 requêtes suivies et couvre **toutes les villes de Côte d'Ivoire, Abidjan en priorité**, avec une grille de suivi des positions. Les termes exacts sont placés dans les `<title>` et `<h1>` ; `check_site.py` le vérifie.
+
+### Les 11 mots-clés validés par le client
+
+| Terme exact | Page porteuse | Dans `<title>` et `<h1>` |
+| --- | --- | --- |
+| site internet | `services/creation-site-web.html` | ✅ |
+| application | `services/application-web.html` | ✅ |
+| reseaux | `services/installation-reseaux.html` | ✅ |
+| data | `services/analyse-de-donnees.html` | ✅ |
+| base de données | `ressources/base-de-donnees-entreprise-abidjan.html` | ✅ |
+| boutique en ligne | `services/site-e-commerce.html` | ✅ |
+| caméra | `services/videosurveillance.html` | ✅ |
+| vidéo surveillance | `services/videosurveillance.html` | ✅ |
+| logiciel | `services/logiciels-serveurs.html` | ✅ |
+| serveur | `services/logiciels-serveurs.html` | ✅ |
+| référencement | `services/referencement-acquisition.html` | ✅ |
+
+> 🎯 **Villes cibles : toutes les villes de Côte d'Ivoire, principalement Abidjan.** Une seule page `zones-intervention.html` couvre 51 villes regroupées par secteur. Nous ne créons **pas** une page par ville : ce serait du contenu mince / « doorway pages », contraire aux consignes de Google. Les déclinaisons « terme + Abidjan » sont suivies dans Search Console avec un filtre pays = Côte d'Ivoire.
+
 Ne visez pas « site web » ou « agence digitale » seuls : ce sont des requêtes nationales/internationales très disputées. Une requête précise + une ville + une intention commerciale convertit mieux.
 
 | Requête cible | Page correspondante | Intention |
@@ -141,8 +161,13 @@ Ne visez pas « site web » ou « agence digitale » seuls : ce sont des requêt
 | installation serveur / infogérance PME Abidjan | `services/logiciels-serveurs.html` | Intervention locale |
 | référencement site web Abidjan / agence SEO Côte d'Ivoire | `services/referencement-acquisition.html` | Acheter une prestation |
 | analyse de données / tableau de bord entreprise CI | `services/analyse-de-donnees.html` | Acheter une prestation |
-| combien coûte un site web à Abidjan ? | futur article de blog | Question / comparaison |
-| agence web Cocody / Plateau / Yopougon | futures pages locales ou articles | Proximité |
+| combien coûte un site web à Abidjan ? | `ressources/combien-coute-site-web-abidjan.html` ✅ | Question / comparaison |
+| comment choisir une agence web à Abidjan | `ressources/choisir-agence-web-abidjan.html` ✅ | Question / comparaison |
+| e-commerce mobile money Côte d'Ivoire | `ressources/e-commerce-mobile-money-cote-ivoire.html` ✅ | Question |
+| vidéosurveillance entreprise Abidjan | `ressources/videosurveillance-entreprise-abidjan.html` ✅ | Question |
+| Google Business Profile Abidjan | `ressources/google-business-profile-abidjan.html` ✅ | Question |
+| base de données entreprise Abidjan | `ressources/base-de-donnees-entreprise-abidjan.html` ✅ | Question |
+| agence web Cocody / Plateau / Yopougon | `zones-intervention.html` ✅ | Proximité |
 
 Règles appliquées dans le site : une requête principale par page, cohérence entre URL, `title`, `<h1>` et premier paragraphe, pas de deux pages en concurrence sur le même mot-clé, maillage interne depuis l'accueil et le pied de page.
 
@@ -152,7 +177,7 @@ Règles appliquées dans le site : une requête principale par page, cohérence 
 
 Google privilégie les contenus **utiles, originaux et démontrant une expertise de terrain** (expérience, expertise, autorité, confiance), et déconseille le contenu produit en masse pour manipuler les classements ([Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)). Le guide SEO officiel insiste sur la qualité rédactionnelle, l'organisation en sections et l'unicité du contenu ([SEO Starter Guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)).
 
-Rythme conseillé : **2 contenus par mois**, rédigés ou relus par l'agence, avec des exemples ivoiriens.
+Rythme conseillé : **2 contenus par mois**, rédigés ou relus par l'agence, avec des exemples ivoiriens. Six guides sont déjà en ligne dans `ressources/` ; les idées ci-dessous constituent la suite du calendrier éditorial.
 
 Idées de sujets à fort potentiel local :
 
@@ -165,7 +190,7 @@ Idées de sujets à fort potentiel local :
 7. *Études de cas réelles* : « refonte du site de X : + de demandes de devis en 3 mois » (chiffres vérifiables, autorisation écrite du client)
 8. *Comprendre les rapports Google Search Console quand on débute*
 
-Bonnes pratiques : titre descriptif (pas de promesse sensationnaliste), photos réelles compressées en WebP/AVIF avec `alt` et dimensions, auteur identifiable, date de mise à jour, pas de copier-coller de concurrents, ajout d'une section FAQ quand c'est pertinent, lien vers la page de service correspondante. Créez une section « Ressources / Blog » quand le rythme de publication est lancé — dites-le-moi, je l'ajoute au générateur.
+Bonnes pratiques : titre descriptif (pas de promesse sensationnaliste), photos réelles compressées en WebP/AVIF avec `alt` et dimensions, auteur identifiable, date de mise à jour, pas de copier-coller de concurrents, ajout d'une section FAQ quand c'est pertinent, lien vers la page de service correspondante. La section « Ressources » existe désormais (`ressources.html`). Pour ajouter un guide, créez une entrée dans `ARTICLES` (`scripts/content_seo.py`) puis relancez `python3 scripts/build.py` : la page, le sitemap et le maillage interne sont mis à jour automatiquement.
 
 ---
 
@@ -189,7 +214,7 @@ Bonnes pratiques : titre descriptif (pas de promesse sensationnaliste), photos r
 - [ ] HTTPS actif, certificat renouvelé, aucune ressource en `http://`
 - [ ] Une seule URL canonique, redirections 301 en place, canonical cohérents avec le domaine réel
 - [ ] `/robots.txt` et `/sitemap.xml` accessibles, sitemap soumis et « Réussi »
-- [ ] 13 pages indexées, 404 en `noindex`, pas de `noindex` sur une page commerciale
+- [ ] 22 pages indexées, 404 en `noindex`, pas de `noindex` sur une page commerciale
 - [ ] Core Web Vitals dans les seuils sur mobile (LCP ≤ 2,5 s, INP ≤ 200 ms, CLS ≤ 0,1)
 - [ ] Images WebP/AVIF compressées, dimensions renseignées, `loading="lazy"` sous la ligne de flottaison
 - [ ] CSS/JS minifiés en production, cache navigateur et compression activés
@@ -206,7 +231,7 @@ Bonnes pratiques : titre descriptif (pas de promesse sensationnaliste), photos r
 
 | Période | Actions | Indicateurs |
 | --- | --- | --- |
-| **J0** | Domaine définitif, HTTPS, 301, déploiement, propriété de domaine GSC, sitemap soumis, fiche Google créée, GA4 en place | 13 URL dans le sitemap, statut « Réussi », fiche vérifiée |
+| **J0** | Domaine définitif, HTTPS, 301, déploiement, propriété de domaine GSC, sitemap soumis, fiche Google créée, GA4 en place | 22 URL dans le sitemap, statut « Réussi », fiche vérifiée |
 | **S1–S2** | Inspection d'URL sur 5–6 pages clés, test `site:`, corrections d'indexation, 1er contenu, 1res demandes d'avis | Pages indexées, absence d'erreurs d'exploration |
 | **M1** | 2 contenus, photos réelles, 5 avis, vérification des Core Web Vitals | Impressions > 0, premières requêtes longues traîne, 1ers clics |
 | **M2–M3** | 4–6 contenus, optimisation des `title` à faible CTR, partenariats locaux | Positions moyennes sur 10 requêtes cibles, CTR, demandes de devis |
@@ -243,7 +268,8 @@ Rappel utile : Google indique qu'il faut généralement quelques semaines pour j
 5. **Vos engagements commerciaux réels** : délais, formules de maintenance, fourchettes de prix, zones d'intervention confirmées.
 6. **Le lien de votre fiche Google Business Profile** (ou le droit de la créer avec vous).
 7. **La personne qui publiera les contenus** et la fréquence possible (objectif : 2 par mois).
-8. La confirmation que le **mot de passe SMTP** a été saisi sur l'hébergement (`api/config.local.php`) — sans nous le transmettre — et qu'un e-mail de test a bien été reçu dans `mysupport@techzen.ci`.
+8. ✅ **Liste de mots-clés reçue** : site internet, application, reseaux, data, base de données, boutique en ligne, caméra, vidéo surveillance, logiciel, serveur, référencement — cible : toutes les villes, principalement Abidjan. Reste à prioriser un terme ou un secteur si vous le souhaitez.
+9. La confirmation que le **mot de passe SMTP** a été saisi sur l'hébergement (`api/config.local.php`) — sans nous le transmettre — et qu'un e-mail de test a bien été reçu dans `mysupport@techzen.ci`.
 
 > 🔐 Ne m'envoyez jamais de mots de passe (hébergement, messagerie), tokens ou accès DNS/hébergement dans la conversation. Gardez-les chez vous et saisissez-les directement dans les interfaces officielles ; je vous guide étape par étape.
 
@@ -259,10 +285,11 @@ Rappel utile : Google indique qu'il faut généralement quelques semaines pour j
 - [ ] `api/config.local.php` créé avec le mot de passe SMTP, `php deploy/test-smtp.php` validé, e-mail de test reçu dans `mysupport@techzen.ci`
 - [ ] `/robots.txt`, `/sitemap.xml`, une page de service et une 404 testés en direct
 - [ ] Propriété **Domaine** Search Console vérifiée par DNS TXT
-- [ ] `sitemap.xml` soumis → statut « Réussi », 13 URL découvertes
+- [ ] `sitemap.xml` soumis → statut « Réussi », 22 URL découvertes
 - [ ] Indexation demandée sur 5–6 pages clés
 - [ ] Fiche Google Business Profile complète, vérifiée, avec photos et 1ers avis demandés
 - [ ] GA4 (ou équivalent) relié et objectif « demande de devis » configuré
+- [ ] Plan `SEO-MOTS-CLES.md` validé avec les 11 mots-clés, `python3 scripts/check_site.py` sans erreur
 - [ ] Rendez-vous mensuel de 30 min posé dans l'agenda pour le suivi Search Console
 
 ---
